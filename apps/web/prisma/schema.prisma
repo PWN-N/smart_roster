@@ -101,3 +101,17 @@ enum PublicHolidayPolicy {
   OPEN
   CLOSED
 }
+
+
+model OperatingCalendar {
+  id                    String               @id @default(uuid())
+  brandProcessId        String               @unique
+
+  brandProcess          BrandProcess         @relation(fields: [brandProcessId], references: [id], onDelete: Cascade)
+
+  operatingDays         OperatingDay[]
+  publicHolidayPolicy   PublicHolidayPolicy  @default(CLOSED)
+
+  createdAt             DateTime             @default(now())
+  updatedAt             DateTime             @updatedAt
+}
