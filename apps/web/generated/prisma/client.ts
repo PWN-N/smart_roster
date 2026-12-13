@@ -76,3 +76,13 @@ export type EmployeeAssignment = Prisma.EmployeeAssignmentModel
  * 
  */
 export type OperatingCalendar = Prisma.OperatingCalendarModel
+/**
+ * Model PublicHoliday
+ * 
+ */
+export type PublicHoliday = Prisma.PublicHolidayModel
+/**
+ * Model CalendarDateOverride
+ * 
+ */
+export type CalendarDateOverride = Prisma.CalendarDateOverrideModel

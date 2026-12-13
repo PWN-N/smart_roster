@@ -57,7 +57,9 @@ export const ModelName = {
   Process: 'Process',
   BrandProcess: 'BrandProcess',
   EmployeeAssignment: 'EmployeeAssignment',
-  OperatingCalendar: 'OperatingCalendar'
+  OperatingCalendar: 'OperatingCalendar',
+  PublicHoliday: 'PublicHoliday',
+  CalendarDateOverride: 'CalendarDateOverride'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -155,6 +157,31 @@ export const OperatingCalendarScalarFieldEnum = {
 } as const
 
 export type OperatingCalendarScalarFieldEnum = (typeof OperatingCalendarScalarFieldEnum)[keyof typeof OperatingCalendarScalarFieldEnum]
+
+
+export const PublicHolidayScalarFieldEnum = {
+  id: 'id',
+  name: 'name',
+  date: 'date',
+  description: 'description',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type PublicHolidayScalarFieldEnum = (typeof PublicHolidayScalarFieldEnum)[keyof typeof PublicHolidayScalarFieldEnum]
+
+
+export const CalendarDateOverrideScalarFieldEnum = {
+  id: 'id',
+  operatingCalendarId: 'operatingCalendarId',
+  date: 'date',
+  isOperating: 'isOperating',
+  reason: 'reason',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type CalendarDateOverrideScalarFieldEnum = (typeof CalendarDateOverrideScalarFieldEnum)[keyof typeof CalendarDateOverrideScalarFieldEnum]
 
 
 export const SortOrder = {

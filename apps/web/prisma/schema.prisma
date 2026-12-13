@@ -111,6 +111,48 @@ model OperatingCalendar {
   operatingDays       OperatingDay[]
   publicHolidayPolicy PublicHolidayPolicy @default(CLOSED)
 
+  createdAt             DateTime               @default(now())
+  updatedAt             DateTime               @updatedAt
+  calendarDateOverrides CalendarDateOverride[]
+}
+
+model PublicHoliday {
+  id          String   @id @default(uuid())
+  name        String
+  date        DateTime @db.Date
+  description String?
+
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+
+  @@unique([name, date])
+  @@index([date])
+}
+
+model CalendarDateOverride {
+  id                  String   @id @default(uuid())
+  operatingCalendarId String
+  date                DateTime @db.Date
+  isOperating         Boolean
+  reason              String?
+
+  operatingCalendar OperatingCalendar @relation(fields: [operatingCalendarId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([operatingCalendarId, date])
+  @@index([date])
+}
+
+enum TimeOffType {
+  PLANNED_LEAVE
+  COMP_OFF
+  UNAVAILABLE
+}
+
+enum ApprovalStatus {
+  PENDING
+  APPROVED
+  REJECTED
 }

@@ -403,7 +403,9 @@ export const ModelName = {
   Process: 'Process',
   BrandProcess: 'BrandProcess',
   EmployeeAssignment: 'EmployeeAssignment',
-  OperatingCalendar: 'OperatingCalendar'
+  OperatingCalendar: 'OperatingCalendar',
+  PublicHoliday: 'PublicHoliday',
+  CalendarDateOverride: 'CalendarDateOverride'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -419,7 +421,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "pod" | "employee" | "brand" | "process" | "brandProcess" | "employeeAssignment" | "operatingCalendar"
+    modelProps: "pod" | "employee" | "brand" | "process" | "brandProcess" | "employeeAssignment" | "operatingCalendar" | "publicHoliday" | "calendarDateOverride"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -941,6 +943,154 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    PublicHoliday: {
+      payload: Prisma.$PublicHolidayPayload<ExtArgs>
+      fields: Prisma.PublicHolidayFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.PublicHolidayFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PublicHolidayPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.PublicHolidayFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PublicHolidayPayload>
+        }
+        findFirst: {
+          args: Prisma.PublicHolidayFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PublicHolidayPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.PublicHolidayFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PublicHolidayPayload>
+        }
+        findMany: {
+          args: Prisma.PublicHolidayFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PublicHolidayPayload>[]
+        }
+        create: {
+          args: Prisma.PublicHolidayCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PublicHolidayPayload>
+        }
+        createMany: {
+          args: Prisma.PublicHolidayCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.PublicHolidayCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PublicHolidayPayload>[]
+        }
+        delete: {
+          args: Prisma.PublicHolidayDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PublicHolidayPayload>
+        }
+        update: {
+          args: Prisma.PublicHolidayUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PublicHolidayPayload>
+        }
+        deleteMany: {
+          args: Prisma.PublicHolidayDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.PublicHolidayUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.PublicHolidayUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PublicHolidayPayload>[]
+        }
+        upsert: {
+          args: Prisma.PublicHolidayUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PublicHolidayPayload>
+        }
+        aggregate: {
+          args: Prisma.PublicHolidayAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregatePublicHoliday>
+        }
+        groupBy: {
+          args: Prisma.PublicHolidayGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.PublicHolidayGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.PublicHolidayCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.PublicHolidayCountAggregateOutputType> | number
+        }
+      }
+    }
+    CalendarDateOverride: {
+      payload: Prisma.$CalendarDateOverridePayload<ExtArgs>
+      fields: Prisma.CalendarDateOverrideFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.CalendarDateOverrideFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CalendarDateOverridePayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.CalendarDateOverrideFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CalendarDateOverridePayload>
+        }
+        findFirst: {
+          args: Prisma.CalendarDateOverrideFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CalendarDateOverridePayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.CalendarDateOverrideFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CalendarDateOverridePayload>
+        }
+        findMany: {
+          args: Prisma.CalendarDateOverrideFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CalendarDateOverridePayload>[]
+        }
+        create: {
+          args: Prisma.CalendarDateOverrideCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CalendarDateOverridePayload>
+        }
+        createMany: {
+          args: Prisma.CalendarDateOverrideCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.CalendarDateOverrideCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CalendarDateOverridePayload>[]
+        }
+        delete: {
+          args: Prisma.CalendarDateOverrideDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CalendarDateOverridePayload>
+        }
+        update: {
+          args: Prisma.CalendarDateOverrideUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CalendarDateOverridePayload>
+        }
+        deleteMany: {
+          args: Prisma.CalendarDateOverrideDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.CalendarDateOverrideUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.CalendarDateOverrideUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CalendarDateOverridePayload>[]
+        }
+        upsert: {
+          args: Prisma.CalendarDateOverrideUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CalendarDateOverridePayload>
+        }
+        aggregate: {
+          args: Prisma.CalendarDateOverrideAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateCalendarDateOverride>
+        }
+        groupBy: {
+          args: Prisma.CalendarDateOverrideGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.CalendarDateOverrideGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.CalendarDateOverrideCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.CalendarDateOverrideCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -1059,6 +1209,31 @@ export const OperatingCalendarScalarFieldEnum = {
 } as const
 
 export type OperatingCalendarScalarFieldEnum = (typeof OperatingCalendarScalarFieldEnum)[keyof typeof OperatingCalendarScalarFieldEnum]
+
+
+export const PublicHolidayScalarFieldEnum = {
+  id: 'id',
+  name: 'name',
+  date: 'date',
+  description: 'description',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type PublicHolidayScalarFieldEnum = (typeof PublicHolidayScalarFieldEnum)[keyof typeof PublicHolidayScalarFieldEnum]
+
+
+export const CalendarDateOverrideScalarFieldEnum = {
+  id: 'id',
+  operatingCalendarId: 'operatingCalendarId',
+  date: 'date',
+  isOperating: 'isOperating',
+  reason: 'reason',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type CalendarDateOverrideScalarFieldEnum = (typeof CalendarDateOverrideScalarFieldEnum)[keyof typeof CalendarDateOverrideScalarFieldEnum]
 
 
 export const SortOrder = {
@@ -1325,6 +1500,8 @@ export type GlobalOmitConfig = {
   brandProcess?: Prisma.BrandProcessOmit
   employeeAssignment?: Prisma.EmployeeAssignmentOmit
   operatingCalendar?: Prisma.OperatingCalendarOmit
+  publicHoliday?: Prisma.PublicHolidayOmit
+  calendarDateOverride?: Prisma.CalendarDateOverrideOmit
 }
 
 /* Types for Logging */
