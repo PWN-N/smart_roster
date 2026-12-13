@@ -1,8 +1,3 @@
-// This is your Prisma schema file,
-// learn more about it in the docs: https://pris.ly/d/prisma-schema
-
-// Get a free hosted Postgres database in seconds: `npx create-db`
-
 generator client {
   provider = "prisma-client"
   output   = "../generated/prisma"
@@ -10,4 +5,99 @@ generator client {
 
 datasource db {
   provider = "postgresql"
+}
+
+model Pod {
+  id          String     @id @default(uuid())
+  name        String     @unique
+  description String?
+  employees   Employee[] @relation("PodEmployees")
+  podLead     Employee?  @relation("PodLead", fields: [podLeadId], references: [id])
+  podLeadId   String?    @unique
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Employee {
+  id           String  @id @default(uuid())
+  employeeCode String  @unique
+  name         String
+  email        String  @unique
+  isActive     Boolean @default(true)
+
+  podId String
+  pod   Pod    @relation("PodEmployees", fields: [podId], references: [id])
+
+  leadsPod    Pod?                 @relation("PodLead")
+  assignments EmployeeAssignment[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Brand {
+  id       String  @id @default(uuid())
+  name     String  @unique
+  isActive Boolean @default(true)
+
+  processes BrandProcess[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Process {
+  id          String  @id @default(uuid())
+  name        String  @unique
+  description String?
+
+  brands BrandProcess[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model BrandProcess {
+  id        String @id @default(uuid())
+  brandId   String
+  processId String
+
+  brand       Brand                @relation(fields: [brandId], references: [id])
+  process     Process              @relation(fields: [processId], references: [id])
+  assignments EmployeeAssignment[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([brandId, processId])
+}
+
+model EmployeeAssignment {
+  id             String @id @default(uuid())
+  employeeId     String
+  brandProcessId String
+
+  employee     Employee     @relation(fields: [employeeId], references: [id])
+  brandProcess BrandProcess @relation(fields: [brandProcessId], references: [id])
+
+  createdAt DateTime @default(now())
+
+  @@unique([employeeId, brandProcessId])
+}
+
+
+enum OperatingDay {
+  MONDAY
+  TUESDAY
+  WEDNESDAY
+  THURSDAY
+  FRIDAY
+  SATURDAY
+  SUNDAY
+}
+
+enum PublicHolidayPolicy {
+  OPEN
+  CLOSED
 }
