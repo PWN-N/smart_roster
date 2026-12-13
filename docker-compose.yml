@@ -1,0 +1,21 @@
+services:
+  postgres:
+    image: postgres:17
+    container_name: smart-roster-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: roster_user
+      POSTGRES_PASSWORD: local_dev_password
+      POSTGRES_DB: smart_roster
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U roster_user -d smart_roster"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  postgres_data:
