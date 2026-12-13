@@ -67,8 +67,9 @@ model BrandProcess {
   process     Process              @relation(fields: [processId], references: [id])
   assignments EmployeeAssignment[]
 
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  createdAt         DateTime           @default(now())
+  updatedAt         DateTime           @updatedAt
+  operatingCalendar OperatingCalendar?
 
   @@unique([brandId, processId])
 }
@@ -86,7 +87,6 @@ model EmployeeAssignment {
   @@unique([employeeId, brandProcessId])
 }
 
-
 enum OperatingDay {
   MONDAY
   TUESDAY
@@ -102,16 +102,15 @@ enum PublicHolidayPolicy {
   CLOSED
 }
 
-
 model OperatingCalendar {
-  id                    String               @id @default(uuid())
-  brandProcessId        String               @unique
+  id             String @id @default(uuid())
+  brandProcessId String @unique
 
-  brandProcess          BrandProcess         @relation(fields: [brandProcessId], references: [id], onDelete: Cascade)
+  brandProcess BrandProcess @relation(fields: [brandProcessId], references: [id], onDelete: Cascade)
 
-  operatingDays         OperatingDay[]
-  publicHolidayPolicy   PublicHolidayPolicy  @default(CLOSED)
+  operatingDays       OperatingDay[]
+  publicHolidayPolicy PublicHolidayPolicy @default(CLOSED)
 
-  createdAt             DateTime             @default(now())
-  updatedAt             DateTime             @updatedAt
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 }
