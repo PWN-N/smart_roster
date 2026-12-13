@@ -71,3 +71,8 @@ export type BrandProcess = Prisma.BrandProcessModel
  * 
  */
 export type EmployeeAssignment = Prisma.EmployeeAssignmentModel
+/**
+ * Model OperatingCalendar
+ * 
+ */
+export type OperatingCalendar = Prisma.OperatingCalendarModel

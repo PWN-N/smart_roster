@@ -123,6 +123,23 @@ export type BoolWithAggregatesFilter<$PrismaModel = never> = {
   _max?: Prisma.NestedBoolFilter<$PrismaModel>
 }
 
+export type EnumPublicHolidayPolicyFilter<$PrismaModel = never> = {
+  equals?: $Enums.PublicHolidayPolicy | Prisma.EnumPublicHolidayPolicyFieldRefInput<$PrismaModel>
+  in?: $Enums.PublicHolidayPolicy[] | Prisma.ListEnumPublicHolidayPolicyFieldRefInput<$PrismaModel>
+  notIn?: $Enums.PublicHolidayPolicy[] | Prisma.ListEnumPublicHolidayPolicyFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumPublicHolidayPolicyFilter<$PrismaModel> | $Enums.PublicHolidayPolicy
+}
+
+export type EnumPublicHolidayPolicyWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.PublicHolidayPolicy | Prisma.EnumPublicHolidayPolicyFieldRefInput<$PrismaModel>
+  in?: $Enums.PublicHolidayPolicy[] | Prisma.ListEnumPublicHolidayPolicyFieldRefInput<$PrismaModel>
+  notIn?: $Enums.PublicHolidayPolicy[] | Prisma.ListEnumPublicHolidayPolicyFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumPublicHolidayPolicyWithAggregatesFilter<$PrismaModel> | $Enums.PublicHolidayPolicy
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumPublicHolidayPolicyFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumPublicHolidayPolicyFilter<$PrismaModel>
+}
+
 export type NestedStringFilter<$PrismaModel = never> = {
   equals?: string | Prisma.StringFieldRefInput<$PrismaModel>
   in?: string[] | Prisma.ListStringFieldRefInput<$PrismaModel>
@@ -243,6 +260,23 @@ export type NestedBoolWithAggregatesFilter<$PrismaModel = never> = {
   _count?: Prisma.NestedIntFilter<$PrismaModel>
   _min?: Prisma.NestedBoolFilter<$PrismaModel>
   _max?: Prisma.NestedBoolFilter<$PrismaModel>
+}
+
+export type NestedEnumPublicHolidayPolicyFilter<$PrismaModel = never> = {
+  equals?: $Enums.PublicHolidayPolicy | Prisma.EnumPublicHolidayPolicyFieldRefInput<$PrismaModel>
+  in?: $Enums.PublicHolidayPolicy[] | Prisma.ListEnumPublicHolidayPolicyFieldRefInput<$PrismaModel>
+  notIn?: $Enums.PublicHolidayPolicy[] | Prisma.ListEnumPublicHolidayPolicyFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumPublicHolidayPolicyFilter<$PrismaModel> | $Enums.PublicHolidayPolicy
+}
+
+export type NestedEnumPublicHolidayPolicyWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.PublicHolidayPolicy | Prisma.EnumPublicHolidayPolicyFieldRefInput<$PrismaModel>
+  in?: $Enums.PublicHolidayPolicy[] | Prisma.ListEnumPublicHolidayPolicyFieldRefInput<$PrismaModel>
+  notIn?: $Enums.PublicHolidayPolicy[] | Prisma.ListEnumPublicHolidayPolicyFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumPublicHolidayPolicyWithAggregatesFilter<$PrismaModel> | $Enums.PublicHolidayPolicy
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumPublicHolidayPolicyFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumPublicHolidayPolicyFilter<$PrismaModel>
 }
 
 

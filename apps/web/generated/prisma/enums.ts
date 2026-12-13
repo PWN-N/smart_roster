@@ -9,7 +9,22 @@
 * 🟢 You can import this file directly.
 */
 
+export const OperatingDay = {
+  MONDAY: 'MONDAY',
+  TUESDAY: 'TUESDAY',
+  WEDNESDAY: 'WEDNESDAY',
+  THURSDAY: 'THURSDAY',
+  FRIDAY: 'FRIDAY',
+  SATURDAY: 'SATURDAY',
+  SUNDAY: 'SUNDAY'
+} as const
+
+export type OperatingDay = (typeof OperatingDay)[keyof typeof OperatingDay]
 
 
-// This file is empty because there are no enums in the schema.
-export {}
+export const PublicHolidayPolicy = {
+  OPEN: 'OPEN',
+  CLOSED: 'CLOSED'
+} as const
+
+export type PublicHolidayPolicy = (typeof PublicHolidayPolicy)[keyof typeof PublicHolidayPolicy]

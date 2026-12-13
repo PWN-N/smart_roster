@@ -402,7 +402,8 @@ export const ModelName = {
   Brand: 'Brand',
   Process: 'Process',
   BrandProcess: 'BrandProcess',
-  EmployeeAssignment: 'EmployeeAssignment'
+  EmployeeAssignment: 'EmployeeAssignment',
+  OperatingCalendar: 'OperatingCalendar'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -418,7 +419,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "pod" | "employee" | "brand" | "process" | "brandProcess" | "employeeAssignment"
+    modelProps: "pod" | "employee" | "brand" | "process" | "brandProcess" | "employeeAssignment" | "operatingCalendar"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -866,6 +867,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    OperatingCalendar: {
+      payload: Prisma.$OperatingCalendarPayload<ExtArgs>
+      fields: Prisma.OperatingCalendarFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.OperatingCalendarFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OperatingCalendarPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.OperatingCalendarFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OperatingCalendarPayload>
+        }
+        findFirst: {
+          args: Prisma.OperatingCalendarFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OperatingCalendarPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.OperatingCalendarFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OperatingCalendarPayload>
+        }
+        findMany: {
+          args: Prisma.OperatingCalendarFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OperatingCalendarPayload>[]
+        }
+        create: {
+          args: Prisma.OperatingCalendarCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OperatingCalendarPayload>
+        }
+        createMany: {
+          args: Prisma.OperatingCalendarCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.OperatingCalendarCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OperatingCalendarPayload>[]
+        }
+        delete: {
+          args: Prisma.OperatingCalendarDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OperatingCalendarPayload>
+        }
+        update: {
+          args: Prisma.OperatingCalendarUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OperatingCalendarPayload>
+        }
+        deleteMany: {
+          args: Prisma.OperatingCalendarDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.OperatingCalendarUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.OperatingCalendarUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OperatingCalendarPayload>[]
+        }
+        upsert: {
+          args: Prisma.OperatingCalendarUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OperatingCalendarPayload>
+        }
+        aggregate: {
+          args: Prisma.OperatingCalendarAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateOperatingCalendar>
+        }
+        groupBy: {
+          args: Prisma.OperatingCalendarGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.OperatingCalendarGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.OperatingCalendarCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.OperatingCalendarCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -974,6 +1049,18 @@ export const EmployeeAssignmentScalarFieldEnum = {
 export type EmployeeAssignmentScalarFieldEnum = (typeof EmployeeAssignmentScalarFieldEnum)[keyof typeof EmployeeAssignmentScalarFieldEnum]
 
 
+export const OperatingCalendarScalarFieldEnum = {
+  id: 'id',
+  brandProcessId: 'brandProcessId',
+  operatingDays: 'operatingDays',
+  publicHolidayPolicy: 'publicHolidayPolicy',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type OperatingCalendarScalarFieldEnum = (typeof OperatingCalendarScalarFieldEnum)[keyof typeof OperatingCalendarScalarFieldEnum]
+
+
 export const SortOrder = {
   asc: 'asc',
   desc: 'desc'
@@ -1036,6 +1123,34 @@ export type ListDateTimeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaM
  * Reference to a field of type 'Boolean'
  */
 export type BooleanFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Boolean'>
+    
+
+
+/**
+ * Reference to a field of type 'OperatingDay[]'
+ */
+export type ListEnumOperatingDayFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'OperatingDay[]'>
+    
+
+
+/**
+ * Reference to a field of type 'OperatingDay'
+ */
+export type EnumOperatingDayFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'OperatingDay'>
+    
+
+
+/**
+ * Reference to a field of type 'PublicHolidayPolicy'
+ */
+export type EnumPublicHolidayPolicyFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'PublicHolidayPolicy'>
+    
+
+
+/**
+ * Reference to a field of type 'PublicHolidayPolicy[]'
+ */
+export type ListEnumPublicHolidayPolicyFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'PublicHolidayPolicy[]'>
     
 
 
@@ -1209,6 +1324,7 @@ export type GlobalOmitConfig = {
   process?: Prisma.ProcessOmit
   brandProcess?: Prisma.BrandProcessOmit
   employeeAssignment?: Prisma.EmployeeAssignmentOmit
+  operatingCalendar?: Prisma.OperatingCalendarOmit
 }
 
 /* Types for Logging */

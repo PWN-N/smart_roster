@@ -185,6 +185,7 @@ export type BrandProcessWhereInput = {
   brand?: Prisma.XOR<Prisma.BrandScalarRelationFilter, Prisma.BrandWhereInput>
   process?: Prisma.XOR<Prisma.ProcessScalarRelationFilter, Prisma.ProcessWhereInput>
   assignments?: Prisma.EmployeeAssignmentListRelationFilter
+  operatingCalendar?: Prisma.XOR<Prisma.OperatingCalendarNullableScalarRelationFilter, Prisma.OperatingCalendarWhereInput> | null
 }
 
 export type BrandProcessOrderByWithRelationInput = {
@@ -196,6 +197,7 @@ export type BrandProcessOrderByWithRelationInput = {
   brand?: Prisma.BrandOrderByWithRelationInput
   process?: Prisma.ProcessOrderByWithRelationInput
   assignments?: Prisma.EmployeeAssignmentOrderByRelationAggregateInput
+  operatingCalendar?: Prisma.OperatingCalendarOrderByWithRelationInput
 }
 
 export type BrandProcessWhereUniqueInput = Prisma.AtLeast<{
@@ -211,6 +213,7 @@ export type BrandProcessWhereUniqueInput = Prisma.AtLeast<{
   brand?: Prisma.XOR<Prisma.BrandScalarRelationFilter, Prisma.BrandWhereInput>
   process?: Prisma.XOR<Prisma.ProcessScalarRelationFilter, Prisma.ProcessWhereInput>
   assignments?: Prisma.EmployeeAssignmentListRelationFilter
+  operatingCalendar?: Prisma.XOR<Prisma.OperatingCalendarNullableScalarRelationFilter, Prisma.OperatingCalendarWhereInput> | null
 }, "id" | "brandId_processId">
 
 export type BrandProcessOrderByWithAggregationInput = {
@@ -242,6 +245,7 @@ export type BrandProcessCreateInput = {
   brand: Prisma.BrandCreateNestedOneWithoutProcessesInput
   process: Prisma.ProcessCreateNestedOneWithoutBrandsInput
   assignments?: Prisma.EmployeeAssignmentCreateNestedManyWithoutBrandProcessInput
+  operatingCalendar?: Prisma.OperatingCalendarCreateNestedOneWithoutBrandProcessInput
 }
 
 export type BrandProcessUncheckedCreateInput = {
@@ -251,6 +255,7 @@ export type BrandProcessUncheckedCreateInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   assignments?: Prisma.EmployeeAssignmentUncheckedCreateNestedManyWithoutBrandProcessInput
+  operatingCalendar?: Prisma.OperatingCalendarUncheckedCreateNestedOneWithoutBrandProcessInput
 }
 
 export type BrandProcessUpdateInput = {
@@ -260,6 +265,7 @@ export type BrandProcessUpdateInput = {
   brand?: Prisma.BrandUpdateOneRequiredWithoutProcessesNestedInput
   process?: Prisma.ProcessUpdateOneRequiredWithoutBrandsNestedInput
   assignments?: Prisma.EmployeeAssignmentUpdateManyWithoutBrandProcessNestedInput
+  operatingCalendar?: Prisma.OperatingCalendarUpdateOneWithoutBrandProcessNestedInput
 }
 
 export type BrandProcessUncheckedUpdateInput = {
@@ -269,6 +275,7 @@ export type BrandProcessUncheckedUpdateInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   assignments?: Prisma.EmployeeAssignmentUncheckedUpdateManyWithoutBrandProcessNestedInput
+  operatingCalendar?: Prisma.OperatingCalendarUncheckedUpdateOneWithoutBrandProcessNestedInput
 }
 
 export type BrandProcessCreateManyInput = {
@@ -435,12 +442,27 @@ export type BrandProcessUpdateOneRequiredWithoutAssignmentsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.BrandProcessUpdateToOneWithWhereWithoutAssignmentsInput, Prisma.BrandProcessUpdateWithoutAssignmentsInput>, Prisma.BrandProcessUncheckedUpdateWithoutAssignmentsInput>
 }
 
+export type BrandProcessCreateNestedOneWithoutOperatingCalendarInput = {
+  create?: Prisma.XOR<Prisma.BrandProcessCreateWithoutOperatingCalendarInput, Prisma.BrandProcessUncheckedCreateWithoutOperatingCalendarInput>
+  connectOrCreate?: Prisma.BrandProcessCreateOrConnectWithoutOperatingCalendarInput
+  connect?: Prisma.BrandProcessWhereUniqueInput
+}
+
+export type BrandProcessUpdateOneRequiredWithoutOperatingCalendarNestedInput = {
+  create?: Prisma.XOR<Prisma.BrandProcessCreateWithoutOperatingCalendarInput, Prisma.BrandProcessUncheckedCreateWithoutOperatingCalendarInput>
+  connectOrCreate?: Prisma.BrandProcessCreateOrConnectWithoutOperatingCalendarInput
+  upsert?: Prisma.BrandProcessUpsertWithoutOperatingCalendarInput
+  connect?: Prisma.BrandProcessWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.BrandProcessUpdateToOneWithWhereWithoutOperatingCalendarInput, Prisma.BrandProcessUpdateWithoutOperatingCalendarInput>, Prisma.BrandProcessUncheckedUpdateWithoutOperatingCalendarInput>
+}
+
 export type BrandProcessCreateWithoutBrandInput = {
   id?: string
   createdAt?: Date | string
   updatedAt?: Date | string
   process: Prisma.ProcessCreateNestedOneWithoutBrandsInput
   assignments?: Prisma.EmployeeAssignmentCreateNestedManyWithoutBrandProcessInput
+  operatingCalendar?: Prisma.OperatingCalendarCreateNestedOneWithoutBrandProcessInput
 }
 
 export type BrandProcessUncheckedCreateWithoutBrandInput = {
@@ -449,6 +471,7 @@ export type BrandProcessUncheckedCreateWithoutBrandInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   assignments?: Prisma.EmployeeAssignmentUncheckedCreateNestedManyWithoutBrandProcessInput
+  operatingCalendar?: Prisma.OperatingCalendarUncheckedCreateNestedOneWithoutBrandProcessInput
 }
 
 export type BrandProcessCreateOrConnectWithoutBrandInput = {
@@ -494,6 +517,7 @@ export type BrandProcessCreateWithoutProcessInput = {
   updatedAt?: Date | string
   brand: Prisma.BrandCreateNestedOneWithoutProcessesInput
   assignments?: Prisma.EmployeeAssignmentCreateNestedManyWithoutBrandProcessInput
+  operatingCalendar?: Prisma.OperatingCalendarCreateNestedOneWithoutBrandProcessInput
 }
 
 export type BrandProcessUncheckedCreateWithoutProcessInput = {
@@ -502,6 +526,7 @@ export type BrandProcessUncheckedCreateWithoutProcessInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   assignments?: Prisma.EmployeeAssignmentUncheckedCreateNestedManyWithoutBrandProcessInput
+  operatingCalendar?: Prisma.OperatingCalendarUncheckedCreateNestedOneWithoutBrandProcessInput
 }
 
 export type BrandProcessCreateOrConnectWithoutProcessInput = {
@@ -536,6 +561,7 @@ export type BrandProcessCreateWithoutAssignmentsInput = {
   updatedAt?: Date | string
   brand: Prisma.BrandCreateNestedOneWithoutProcessesInput
   process: Prisma.ProcessCreateNestedOneWithoutBrandsInput
+  operatingCalendar?: Prisma.OperatingCalendarCreateNestedOneWithoutBrandProcessInput
 }
 
 export type BrandProcessUncheckedCreateWithoutAssignmentsInput = {
@@ -544,6 +570,7 @@ export type BrandProcessUncheckedCreateWithoutAssignmentsInput = {
   processId: string
   createdAt?: Date | string
   updatedAt?: Date | string
+  operatingCalendar?: Prisma.OperatingCalendarUncheckedCreateNestedOneWithoutBrandProcessInput
 }
 
 export type BrandProcessCreateOrConnectWithoutAssignmentsInput = {
@@ -568,6 +595,7 @@ export type BrandProcessUpdateWithoutAssignmentsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   brand?: Prisma.BrandUpdateOneRequiredWithoutProcessesNestedInput
   process?: Prisma.ProcessUpdateOneRequiredWithoutBrandsNestedInput
+  operatingCalendar?: Prisma.OperatingCalendarUpdateOneWithoutBrandProcessNestedInput
 }
 
 export type BrandProcessUncheckedUpdateWithoutAssignmentsInput = {
@@ -576,6 +604,59 @@ export type BrandProcessUncheckedUpdateWithoutAssignmentsInput = {
   processId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  operatingCalendar?: Prisma.OperatingCalendarUncheckedUpdateOneWithoutBrandProcessNestedInput
+}
+
+export type BrandProcessCreateWithoutOperatingCalendarInput = {
+  id?: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  brand: Prisma.BrandCreateNestedOneWithoutProcessesInput
+  process: Prisma.ProcessCreateNestedOneWithoutBrandsInput
+  assignments?: Prisma.EmployeeAssignmentCreateNestedManyWithoutBrandProcessInput
+}
+
+export type BrandProcessUncheckedCreateWithoutOperatingCalendarInput = {
+  id?: string
+  brandId: string
+  processId: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  assignments?: Prisma.EmployeeAssignmentUncheckedCreateNestedManyWithoutBrandProcessInput
+}
+
+export type BrandProcessCreateOrConnectWithoutOperatingCalendarInput = {
+  where: Prisma.BrandProcessWhereUniqueInput
+  create: Prisma.XOR<Prisma.BrandProcessCreateWithoutOperatingCalendarInput, Prisma.BrandProcessUncheckedCreateWithoutOperatingCalendarInput>
+}
+
+export type BrandProcessUpsertWithoutOperatingCalendarInput = {
+  update: Prisma.XOR<Prisma.BrandProcessUpdateWithoutOperatingCalendarInput, Prisma.BrandProcessUncheckedUpdateWithoutOperatingCalendarInput>
+  create: Prisma.XOR<Prisma.BrandProcessCreateWithoutOperatingCalendarInput, Prisma.BrandProcessUncheckedCreateWithoutOperatingCalendarInput>
+  where?: Prisma.BrandProcessWhereInput
+}
+
+export type BrandProcessUpdateToOneWithWhereWithoutOperatingCalendarInput = {
+  where?: Prisma.BrandProcessWhereInput
+  data: Prisma.XOR<Prisma.BrandProcessUpdateWithoutOperatingCalendarInput, Prisma.BrandProcessUncheckedUpdateWithoutOperatingCalendarInput>
+}
+
+export type BrandProcessUpdateWithoutOperatingCalendarInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  brand?: Prisma.BrandUpdateOneRequiredWithoutProcessesNestedInput
+  process?: Prisma.ProcessUpdateOneRequiredWithoutBrandsNestedInput
+  assignments?: Prisma.EmployeeAssignmentUpdateManyWithoutBrandProcessNestedInput
+}
+
+export type BrandProcessUncheckedUpdateWithoutOperatingCalendarInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  brandId?: Prisma.StringFieldUpdateOperationsInput | string
+  processId?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  assignments?: Prisma.EmployeeAssignmentUncheckedUpdateManyWithoutBrandProcessNestedInput
 }
 
 export type BrandProcessCreateManyBrandInput = {
@@ -591,6 +672,7 @@ export type BrandProcessUpdateWithoutBrandInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   process?: Prisma.ProcessUpdateOneRequiredWithoutBrandsNestedInput
   assignments?: Prisma.EmployeeAssignmentUpdateManyWithoutBrandProcessNestedInput
+  operatingCalendar?: Prisma.OperatingCalendarUpdateOneWithoutBrandProcessNestedInput
 }
 
 export type BrandProcessUncheckedUpdateWithoutBrandInput = {
@@ -599,6 +681,7 @@ export type BrandProcessUncheckedUpdateWithoutBrandInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   assignments?: Prisma.EmployeeAssignmentUncheckedUpdateManyWithoutBrandProcessNestedInput
+  operatingCalendar?: Prisma.OperatingCalendarUncheckedUpdateOneWithoutBrandProcessNestedInput
 }
 
 export type BrandProcessUncheckedUpdateManyWithoutBrandInput = {
@@ -621,6 +704,7 @@ export type BrandProcessUpdateWithoutProcessInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   brand?: Prisma.BrandUpdateOneRequiredWithoutProcessesNestedInput
   assignments?: Prisma.EmployeeAssignmentUpdateManyWithoutBrandProcessNestedInput
+  operatingCalendar?: Prisma.OperatingCalendarUpdateOneWithoutBrandProcessNestedInput
 }
 
 export type BrandProcessUncheckedUpdateWithoutProcessInput = {
@@ -629,6 +713,7 @@ export type BrandProcessUncheckedUpdateWithoutProcessInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   assignments?: Prisma.EmployeeAssignmentUncheckedUpdateManyWithoutBrandProcessNestedInput
+  operatingCalendar?: Prisma.OperatingCalendarUncheckedUpdateOneWithoutBrandProcessNestedInput
 }
 
 export type BrandProcessUncheckedUpdateManyWithoutProcessInput = {
@@ -678,6 +763,7 @@ export type BrandProcessSelect<ExtArgs extends runtime.Types.Extensions.Internal
   brand?: boolean | Prisma.BrandDefaultArgs<ExtArgs>
   process?: boolean | Prisma.ProcessDefaultArgs<ExtArgs>
   assignments?: boolean | Prisma.BrandProcess$assignmentsArgs<ExtArgs>
+  operatingCalendar?: boolean | Prisma.BrandProcess$operatingCalendarArgs<ExtArgs>
   _count?: boolean | Prisma.BrandProcessCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["brandProcess"]>
 
@@ -714,6 +800,7 @@ export type BrandProcessInclude<ExtArgs extends runtime.Types.Extensions.Interna
   brand?: boolean | Prisma.BrandDefaultArgs<ExtArgs>
   process?: boolean | Prisma.ProcessDefaultArgs<ExtArgs>
   assignments?: boolean | Prisma.BrandProcess$assignmentsArgs<ExtArgs>
+  operatingCalendar?: boolean | Prisma.BrandProcess$operatingCalendarArgs<ExtArgs>
   _count?: boolean | Prisma.BrandProcessCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type BrandProcessIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -731,6 +818,7 @@ export type $BrandProcessPayload<ExtArgs extends runtime.Types.Extensions.Intern
     brand: Prisma.$BrandPayload<ExtArgs>
     process: Prisma.$ProcessPayload<ExtArgs>
     assignments: Prisma.$EmployeeAssignmentPayload<ExtArgs>[]
+    operatingCalendar: Prisma.$OperatingCalendarPayload<ExtArgs> | null
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1135,6 +1223,7 @@ export interface Prisma__BrandProcessClient<T, Null = never, ExtArgs extends run
   brand<T extends Prisma.BrandDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.BrandDefaultArgs<ExtArgs>>): Prisma.Prisma__BrandClient<runtime.Types.Result.GetResult<Prisma.$BrandPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   process<T extends Prisma.ProcessDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ProcessDefaultArgs<ExtArgs>>): Prisma.Prisma__ProcessClient<runtime.Types.Result.GetResult<Prisma.$ProcessPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   assignments<T extends Prisma.BrandProcess$assignmentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.BrandProcess$assignmentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$EmployeeAssignmentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  operatingCalendar<T extends Prisma.BrandProcess$operatingCalendarArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.BrandProcess$operatingCalendarArgs<ExtArgs>>): Prisma.Prisma__OperatingCalendarClient<runtime.Types.Result.GetResult<Prisma.$OperatingCalendarPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1591,6 +1680,25 @@ export type BrandProcess$assignmentsArgs<ExtArgs extends runtime.Types.Extension
   take?: number
   skip?: number
   distinct?: Prisma.EmployeeAssignmentScalarFieldEnum | Prisma.EmployeeAssignmentScalarFieldEnum[]
+}
+
+/**
+ * BrandProcess.operatingCalendar
+ */
+export type BrandProcess$operatingCalendarArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the OperatingCalendar
+   */
+  select?: Prisma.OperatingCalendarSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the OperatingCalendar
+   */
+  omit?: Prisma.OperatingCalendarOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.OperatingCalendarInclude<ExtArgs> | null
+  where?: Prisma.OperatingCalendarWhereInput
 }
 
 /**
