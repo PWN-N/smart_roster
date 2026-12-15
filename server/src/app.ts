@@ -13,6 +13,7 @@ import weeklyOffRoutes from "./routes/weeklyOff.routes.js";
 import compOffRoutes from "./routes/compOff.routes.js";
 import schedulingRuleRoutes from "./routes/schedulingRule.routes.js";
 import employeePreferenceRoutes from "./routes/employeePreference.controller.js";
+import rosterRoutes from "./routes/roster.routes.js";
 
 dotenv.config();
 
@@ -35,6 +36,7 @@ app.use("/api/weekly-offs", weeklyOffRoutes);
 app.use("/api/comp-offs", compOffRoutes);
 app.use("/api/scheduling-rules", schedulingRuleRoutes);
 app.use("/api/employee-preferences", employeePreferenceRoutes);
+app.use("/api/rosters", rosterRoutes);
 
 app.listen(PORT, () => {
   console.log(`Smart Roster server running on port ${PORT}`);
