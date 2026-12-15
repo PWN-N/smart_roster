@@ -2,6 +2,7 @@
 import { useLocation } from "react-router-dom";
 import { ChevronRight, Home } from "lucide-react";
 import Sidebar from "./components/layout/Sidebar";
+import SearchBar from "./components/layout/SearchBar";
 import "./App.css";
 
 const pageInfo: Record<
@@ -84,6 +85,15 @@ function App() {
             <span className="breadcrumb-current">
               {currentPage.title}
             </span>
+          </div>
+
+          <div className="page-header-top">
+            <div>
+              <h1>{currentPage.title}</h1>
+              <p>{currentPage.description}</p>
+            </div>
+
+            <SearchBar />
           </div>
 
           <h1>{currentPage.title}</h1>
