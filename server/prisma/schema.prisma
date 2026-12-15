@@ -364,6 +364,7 @@ model RosterConflict {
   date DateTime? @db.Date
 
   code     String
+  identityKey String? @db.VarChar(191)
   message  String
   severity ConflictSeverity @default(ERROR)
 
@@ -373,6 +374,7 @@ model RosterConflict {
   updatedAt DateTime @updatedAt
 
   @@index([rosterId, severity])
+  @@unique([rosterId, identityKey])
   @@index([employeeId, date])
   @@index([isResolved])
 }

@@ -89,13 +89,15 @@ export async function generateMonthlyRoster(
     }),
 
     prisma.employeeAssignment.findMany({
-      where: { isActive: true },
+      where: { isActive: true, employee: { status: "ACTIVE" }, brand: { isActive: true }, process: { isActive: true } },
       select: {
         id: true,
         employeeId: true,
         brandId: true,
         processId: true,
         isActive: true,
+        brand: { select: { isActive: true } },
+        process: { select: { isActive: true } },
       },
     }),
 
@@ -169,6 +171,19 @@ export async function generateMonthlyRoster(
     comp_offs: compOffs,
     rules,
     preferences,
+    context_entries: await prisma.rosterEntry.findMany({
+      where: {
+        status: "SCHEDULED",
+        roster: {
+          status: "PUBLISHED",
+          OR: [
+            { year: year - (month === 1 ? 1 : 0), month: month === 1 ? 12 : month - 1 },
+            { year: year + (month === 12 ? 1 : 0), month: month === 12 ? 1 : month + 1 },
+          ],
+        },
+      },
+      select: { assignmentId: true, date: true, assignment: { select: { employeeId: true } } },
+    }),
   };
 
   return runPythonScheduler(payload);
