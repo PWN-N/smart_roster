@@ -153,6 +153,7 @@ tbody tr:hover { background:#fffdfa; }
 .detail-back { display:flex; align-items:center; justify-content:space-between; margin-bottom:12px; }.detail-back a { display:flex; align-items:center; color:#9c551f; text-decoration:none; font-size:12px; font-weight:600; }
 .eyebrow { color:#b45c24!important; text-transform:uppercase; font-weight:700; letter-spacing:.06em; font-size:10px!important; }
 .action-bar { margin-top:18px; }.roster-summary-card .resource-toolbar { margin-bottom:0; }
+.calendar-navigation { display:flex; align-items:center; gap:9px; font-size:12px; }
 .calendar-grid { display:grid; grid-template-columns:repeat(7,minmax(95px,1fr)); border-top:1px solid #eee; border-left:1px solid #eee; overflow:auto; }
 .calendar-head { background:#fafafa; color:#777; text-align:center; padding:9px; font-size:11px; border-right:1px solid #eee; border-bottom:1px solid #eee; }
 .calendar-cell { min-height:115px; padding:6px; border-right:1px solid #eee; border-bottom:1px solid #eee; background:white; }.calendar-cell.blank { background:#fafafa; }.calendar-cell.has-conflict { background:#fffaf5; }
