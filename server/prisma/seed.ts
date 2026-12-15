@@ -105,26 +105,30 @@ async function main() {
     assignmentsByPair.set(key, [...(assignmentsByPair.get(key) ?? []), assignment.id]);
   }
 
-  // Eight primary brand owners cover every process; three cross-trained relief staff provide daily cover.
-  for (let brandIndex = 0; brandIndex < brands.length; brandIndex += 1) {
+  // Six brands (75%, approximately the requested 80%) have one dedicated owner
+  // across all processes. The last two brands have two cross-trained staff each.
+  for (let brandIndex = 0; brandIndex < 6; brandIndex += 1) {
     for (let processIndex = 0; processIndex < processes.length; processIndex += 1) {
       await addAssignment(brandIndex, brandIndex, processIndex, true, 1);
     }
   }
-  for (let employeeIndex = 8; employeeIndex <= 10; employeeIndex += 1) {
-    for (let brandIndex = 0; brandIndex < brands.length; brandIndex += 1) {
+  for (let employeeIndex = 6; employeeIndex <= 7; employeeIndex += 1) {
+    for (let brandIndex = 6; brandIndex < brands.length; brandIndex += 1) {
       for (let processIndex = 0; processIndex < processes.length; processIndex += 1) {
-        await addAssignment(employeeIndex, brandIndex, processIndex, false, 2);
+        await addAssignment(employeeIndex, brandIndex, processIndex, true, 2);
       }
     }
   }
-  // The remaining specialists have narrower secondary coverage spread across brand/process pairs.
-  for (let employeeIndex = 11; employeeIndex < employees.length; employeeIndex += 1) {
-    const firstPair = employeeIndex - 11;
+  // Cross-brand support covers the second minimum-staff seat and preserves multi-brand work.
+  await addAssignment(8, 0, 0, false, 2);
+  await addAssignment(8, 6, 0, false, 3);
+  await addAssignment(9, 7, 2, false, 2);
+  await addAssignment(9, 5, 2, false, 3);
+  // Remaining specialists carry a small number of additional process assignments.
+  for (let employeeIndex = 10; employeeIndex < employees.length; employeeIndex += 1) {
+    const firstPair = (employeeIndex - 10) % (brands.length * processes.length);
     const secondPair = (firstPair + 13) % (brands.length * processes.length);
-    for (const pairIndex of new Set([firstPair, secondPair])) {
-      await addAssignment(employeeIndex, Math.floor(pairIndex / processes.length), pairIndex % processes.length, false, 3);
-    }
+    for (const pairIndex of new Set([firstPair, secondPair])) await addAssignment(employeeIndex, Math.floor(pairIndex / processes.length), pairIndex % processes.length, false, 3);
   }
 
   const holidayIds = new Map<string, string>();
@@ -258,6 +262,13 @@ async function main() {
   ]);
 
   const activePairs = await prisma.employeeAssignment.findMany({ where: { isActive: true, employee: { status: "ACTIVE" }, brandId: { in: seededBrandIds }, processId: { in: seededProcessIds } }, select: { brandId: true, processId: true, employeeId: true, employee: { select: { status: true } } } });
+  console.log("Eligible employees per Brand / Process:");
+  for (const brand of brands) {
+    const counts = processes.map((process) => ({ process: process.name, count: new Set(activePairs.filter((a) => a.brandId === brand.id && a.processId === process.id && a.employee.status === "ACTIVE").map((a) => a.employeeId)).size }));
+    console.log(`  ${brand.name}: ${counts.map((item) => `${item.process}=${item.count}`).join(", ")}`);
+  }
+  console.log("Eligible employees per Process (across seeded brands):");
+  for (const process of processes) console.log(`  ${process.name}: ${new Set(activePairs.filter((a) => a.processId === process.id && a.employee.status === "ACTIVE").map((a) => a.employeeId)).size}`);
   const activeCalendars = await prisma.operatingCalendar.findMany({ where: { brandId: { in: seededBrandIds }, processId: { in: seededProcessIds }, isActive: true }, include: { dayRules: true, exceptions: true } });
   const missingPairs = seededBrandIds.flatMap((brandId) => seededProcessIds.filter((processId) => !activePairs.some((assignment) => assignment.brandId === brandId && assignment.processId === processId)).map((processId) => `${brandId}/${processId}`));
   const invalidRuleCalendars = activeCalendars.filter((calendar) => calendar.dayRules.length !== 7);
