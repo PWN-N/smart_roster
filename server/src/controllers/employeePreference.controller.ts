@@ -160,7 +160,7 @@ export const getEmployeePreferenceById = async (
 ) => {
   try {
     const preference = await prisma.employeePreference.findUnique({
-      where: { id: req.params.id },
+      where: { id: String(req.params.id) },
       include: {
         employee: true,
         brand: true,
@@ -206,7 +206,7 @@ export const updateEmployeePreference = async (
 
   try {
     const preference = await prisma.employeePreference.update({
-      where: { id: req.params.id },
+      where: { id: String(req.params.id) },
       data: validation.data,
       include: {
         employee: true,

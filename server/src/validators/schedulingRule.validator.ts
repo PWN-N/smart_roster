@@ -81,8 +81,8 @@ export const createSchedulingRuleSchema = z.object(ruleFields)
   .superRefine(validateRuleScope)
   .refine(
     (data) =>
-      data.maxAssignmentsPerDay === undefined ||
-      data.maxAssignmentsPerWeek === undefined ||
+      data.maxAssignmentsPerDay == null ||
+      data.maxAssignmentsPerWeek == null ||
       data.maxAssignmentsPerDay <= data.maxAssignmentsPerWeek,
     {
       message: "Daily maximum cannot exceed weekly maximum",

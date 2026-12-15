@@ -160,7 +160,7 @@ export const getSchedulingRuleById = async (
 ) => {
   try {
     const rule = await prisma.schedulingRule.findUnique({
-      where: { id: req.params.id },
+      where: { id: String(req.params.id) },
       include: ruleInclude,
     });
 
@@ -202,7 +202,7 @@ export const updateSchedulingRule = async (
 
   try {
     const existing = await prisma.schedulingRule.findUnique({
-      where: { id: req.params.id },
+      where: { id: String(req.params.id) },
     });
 
     if (!existing) {
@@ -236,7 +236,7 @@ export const updateSchedulingRule = async (
     }
 
     const rule = await prisma.schedulingRule.update({
-      where: { id: req.params.id },
+      where: { id: String(req.params.id) },
       data: {
         ...data,
         effectiveFrom,
@@ -267,7 +267,7 @@ export const deactivateSchedulingRule = async (
 ) => {
   try {
     const rule = await prisma.schedulingRule.update({
-      where: { id: req.params.id },
+      where: { id: String(req.params.id) },
       data: { isActive: false },
     });
 

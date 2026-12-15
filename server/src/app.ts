@@ -12,7 +12,7 @@ import leaveRoutes from "./routes/leave.routes.js";
 import weeklyOffRoutes from "./routes/weeklyOff.routes.js";
 import compOffRoutes from "./routes/compOff.routes.js";
 import schedulingRuleRoutes from "./routes/schedulingRule.routes.js";
-import employeePreferenceRoutes from "./routes/employeePreference.routes.js";
+import employeePreferenceRoutes from "./routes/employeePreference.controller.js";
 
 dotenv.config();
 
