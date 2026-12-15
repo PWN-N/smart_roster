@@ -313,7 +313,7 @@ export const updatePodMembers = async (req: Request, res: Response) => {
 export const deletePod = async (req: Request, res: Response) => {
   try {
     await prisma.pod.delete({
-      where: { id: req.params.id },
+      where: { id: String(req.params.id) },
     });
 
     return res.status(200).json({
