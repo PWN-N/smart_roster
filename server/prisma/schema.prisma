@@ -1,4 +1,3 @@
-
 generator client {
   provider = "prisma-client"
   output   = "../src/generated/prisma"
@@ -22,78 +21,78 @@ model Employee {
   phone        String?
   status       EmployeeStatus @default(ACTIVE)
 
-  podId        String?
-  pod          Pod?           @relation("PodMembers", fields: [podId], references: [id], onDelete: SetNull)
-  ledPods      Pod[]          @relation("PodLead")
+  podId   String?
+  pod     Pod?    @relation("PodMembers", fields: [podId], references: [id], onDelete: SetNull)
+  ledPods Pod[]   @relation("PodLead")
 
-  assignments  EmployeeAssignment[]
+  assignments EmployeeAssignment[]
 
-  createdAt    DateTime       @default(now())
-  updatedAt    DateTime       @updatedAt
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
   @@index([podId])
   @@index([status])
 }
 
 model Brand {
-  id          String   @id @default(cuid())
+  id          String  @id @default(cuid())
   name        String
-  code        String   @unique
+  code        String  @unique
   description String?
-  isActive    Boolean  @default(true)
+  isActive    Boolean @default(true)
 
   assignments EmployeeAssignment[]
 
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 }
 
 model Process {
-  id          String   @id @default(cuid())
+  id          String  @id @default(cuid())
   name        String
-  code        String   @unique
+  code        String  @unique
   description String?
-  isActive    Boolean  @default(true)
+  isActive    Boolean @default(true)
 
   assignments EmployeeAssignment[]
 
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 }
 
 model Pod {
-  id             String     @id @default(cuid())
-  name           String     @unique
-  description    String?
+  id          String  @id @default(cuid())
+  name        String  @unique
+  description String?
 
   leadEmployeeId String?
-  lead           Employee?  @relation("PodLead", fields: [leadEmployeeId], references: [id], onDelete: SetNull)
+  lead           Employee? @relation("PodLead", fields: [leadEmployeeId], references: [id], onDelete: SetNull)
 
-  members        Employee[] @relation("PodMembers")
+  members Employee[] @relation("PodMembers")
 
-  createdAt      DateTime   @default(now())
-  updatedAt      DateTime   @updatedAt
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
   @@index([leadEmployeeId])
 }
 
 model EmployeeAssignment {
-  id         String   @id @default(cuid())
+  id String @id @default(cuid())
 
   employeeId String
   brandId    String
   processId  String
 
-  employee   Employee @relation(fields: [employeeId], references: [id], onDelete: Cascade)
-  brand      Brand    @relation(fields: [brandId], references: [id], onDelete: Cascade)
-  process    Process  @relation(fields: [processId], references: [id], onDelete: Cascade)
+  employee Employee @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  brand    Brand    @relation(fields: [brandId], references: [id], onDelete: Cascade)
+  process  Process  @relation(fields: [processId], references: [id], onDelete: Cascade)
 
-  isActive   Boolean  @default(true)
-  isPrimary  Boolean  @default(false)
-  priority   Int      @default(1)
+  isActive  Boolean @default(true)
+  isPrimary Boolean @default(false)
+  priority  Int     @default(1)
 
-  createdAt  DateTime @default(now())
-  updatedAt  DateTime @updatedAt
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
   @@unique([employeeId, brandId, processId])
   @@index([employeeId])
