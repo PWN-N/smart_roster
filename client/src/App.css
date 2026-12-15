@@ -84,3 +84,30 @@
   align-items: center;
   gap: 12px;
 }
+
+.page-heading {
+  min-width: 0;
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-shrink: 0;
+}
+
+.app-page-content {
+  margin-top: 28px;
+}
+
+@media (max-width: 900px) {
+  .page-header-top {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .header-actions {
+    width: 100%;
+    flex-wrap: wrap;
+  }
+}
