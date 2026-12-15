@@ -1,0 +1,89 @@
+# ==============================
+# Dependencies
+# ==============================
+node_modules/
+**/node_modules/
+
+# ==============================
+# Environment variables
+# ==============================
+.env
+.env.*
+!.env.example
+
+# ==============================
+# Build outputs
+# ==============================
+dist/
+build/
+out/
+.next/
+coverage/
+
+# ==============================
+# TypeScript
+# ==============================
+*.tsbuildinfo
+
+# ==============================
+# Python
+# ==============================
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual environments
+venv/
+.venv/
+env/
+
+# Python testing and linting
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# ==============================
+# Prisma
+# ==============================
+# Keep migrations committed
+# Ignore generated Prisma client if generated locally
+**/generated/
+
+# ==============================
+# Logs
+# ==============================
+*.log
+logs/
+
+# ==============================
+# IDE and editor
+# ==============================
+.vscode/*
+!.vscode/extensions.json
+.idea/
+*.swp
+*.swo
+
+# ==============================
+# Operating system
+# ==============================
+.DS_Store
+Thumbs.db
+
+# ==============================
+# Database files and backups
+# ==============================
+*.sqlite
+*.sqlite3
+*.db
+*.sql.bak
+*.dump
+
+# ==============================
+# Temporary files
+# ==============================
+tmp/
+temp/
+.cache/
