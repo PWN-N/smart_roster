@@ -7,6 +7,10 @@ import brandRoutes from "./routes/brand.routes.js";
 import processRoutes from "./routes/process.routes.js";
 import podRoutes from "./routes/pod.routes.js";
 import assignmentRoutes from "./routes/assignment.routes.js";
+import operatingCalendarRoutes from "./routes/operatingCalendar.routes.js";
+import leaveRoutes from "./routes/leave.routes.js";
+import weeklyOffRoutes from "./routes/weeklyOff.routes.js";
+import compOffRoutes from "./routes/compOff.routes.js";
 
 dotenv.config();
 
@@ -23,6 +27,10 @@ app.use("/api/brands", brandRoutes);
 app.use("/api/processes", processRoutes);
 app.use("/api/pods", podRoutes);
 app.use("/api/assignments", assignmentRoutes);
+app.use("/api/operating-calendars", operatingCalendarRoutes);
+app.use("/api/leaves", leaveRoutes);
+app.use("/api/weekly-offs", weeklyOffRoutes);
+app.use("/api/comp-offs", compOffRoutes);
 
 app.listen(PORT, () => {
   console.log(`Smart Roster server running on port ${PORT}`);
