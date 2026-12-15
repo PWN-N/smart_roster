@@ -49,8 +49,8 @@ model Brand {
 
   assignments        EmployeeAssignment[]
   operatingCalendars OperatingCalendar[]
-  preferences      EmployeePreference[]
-  schedulingRules SchedulingRule[]
+  preferences        EmployeePreference[]
+  schedulingRules    SchedulingRule[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -65,8 +65,8 @@ model Process {
 
   assignments        EmployeeAssignment[]
   operatingCalendars OperatingCalendar[]
-  preferences      EmployeePreference[]
-  schedulingRules SchedulingRule[]
+  preferences        EmployeePreference[]
+  schedulingRules    SchedulingRule[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -80,7 +80,7 @@ model Pod {
   leadEmployeeId String?
   lead           Employee? @relation("PodLead", fields: [leadEmployeeId], references: [id], onDelete: SetNull)
 
-  members Employee[] @relation("PodMembers")
+  members         Employee[]       @relation("PodMembers")
   schedulingRules SchedulingRule[]
 
   createdAt DateTime @default(now())
@@ -377,7 +377,6 @@ model RosterConflict {
   @@index([isResolved])
 }
 
-
 enum PreferenceType {
   PREFERRED_DAY_OFF
   PREFERRED_WORK_DAY
@@ -386,34 +385,33 @@ enum PreferenceType {
 }
 
 model EmployeePreference {
-  id         String         @id @default(cuid())
+  id String @id @default(cuid())
 
   employeeId String
-  employee   Employee       @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  employee   Employee @relation(fields: [employeeId], references: [id], onDelete: Cascade)
 
-  type       PreferenceType
+  type PreferenceType
 
-  weekday    Weekday?
-  date       DateTime?      @db.Date
+  weekday Weekday?
+  date    DateTime? @db.Date
 
-  brandId    String?
-  brand      Brand?         @relation(fields: [brandId], references: [id], onDelete: Cascade)
+  brandId String?
+  brand   Brand?  @relation(fields: [brandId], references: [id], onDelete: Cascade)
 
-  processId  String?
-  process    Process?       @relation(fields: [processId], references: [id], onDelete: Cascade)
+  processId String?
+  process   Process? @relation(fields: [processId], references: [id], onDelete: Cascade)
 
-  weight     Int            @default(3)
-  isActive   Boolean        @default(true)
+  weight   Int     @default(3)
+  isActive Boolean @default(true)
 
-  createdAt  DateTime       @default(now())
-  updatedAt  DateTime       @updatedAt
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
   @@index([employeeId, type])
   @@index([brandId])
   @@index([processId])
   @@index([date])
 }
-
 
 enum SchedulingRuleScope {
   COMPANY
@@ -423,30 +421,30 @@ enum SchedulingRuleScope {
 }
 
 model SchedulingRule {
-  id       String             @id @default(cuid())
-  name     String
-  scope    SchedulingRuleScope
+  id    String              @id @default(cuid())
+  name  String
+  scope SchedulingRuleScope
 
-  podId    String?
-  pod      Pod?               @relation(fields: [podId], references: [id], onDelete: Cascade)
+  podId String?
+  pod   Pod?    @relation(fields: [podId], references: [id], onDelete: Cascade)
 
-  brandId  String?
-  brand    Brand?             @relation(fields: [brandId], references: [id], onDelete: Cascade)
+  brandId String?
+  brand   Brand?  @relation(fields: [brandId], references: [id], onDelete: Cascade)
 
   processId String?
-  process   Process?          @relation(fields: [processId], references: [id], onDelete: Cascade)
+  process   Process? @relation(fields: [processId], references: [id], onDelete: Cascade)
 
   // Workload constraints
   maxConsecutiveWorkDays Int?
   maxAssignmentsPerWeek  Int?
   maxAssignmentsPerDay   Int?
-  minDaysOffPerWeek       Int?
+  minDaysOffPerWeek      Int?
 
   // Preference handling
   respectPreferences       Boolean @default(true)
   allowPreferenceOverrides Boolean @default(true)
 
-  isActive    Boolean   @default(true)
+  isActive      Boolean   @default(true)
   effectiveFrom DateTime? @db.Date
   effectiveTo   DateTime? @db.Date
 
