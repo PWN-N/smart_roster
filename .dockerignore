@@ -1,0 +1,45 @@
+# Git and local tooling
+.git/
+.agents/
+.aws/
+.codex/
+.vscode/
+.idea/
+
+# Secrets and local environment files
+.env
+.env.*
+**/.env
+**/.env.*
+**/*.env
+
+# Installed dependencies and build output
+**/node_modules/
+**/dist/
+**/build/
+**/coverage/
+**/*.tsbuildinfo
+
+# Python bytecode and host virtual environments
+**/__pycache__/
+**/*.py[cod]
+**/.venv/
+**/venv/
+**/env/
+
+# Generated Prisma client is created inside the backend image build
+server/src/generated/
+
+# Logs and temporary local files
+**/*.log
+**/logs/
+**/.cache/
+**/tmp/
+**/temp/
+
+# Local database and backup files
+**/*.sqlite
+**/*.sqlite3
+**/*.db
+**/*.sql.bak
+**/*.dump
