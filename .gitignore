@@ -91,3 +91,5 @@ Thumbs.db
 tmp/
 temp/
 .cache/
+
+server/.env
