@@ -1,11 +1,20 @@
 
 import { Request, Response } from "express";
+import { z } from "zod";
 import { prisma } from "../config/prisma.js";
 
-import {
-  createWeeklyOffSchema,
-  updateWeeklyOffSchema,
-} from "../validators/weeklyOff.validator.js";
+const createWeeklyOffSchema = z.object({
+  employeeId: z.string().min(1),
+  weekday: z.union([z.string(), z.number().int()]),
+  effectiveFrom: z.string().min(1),
+  effectiveTo: z.string().optional().nullable(),
+});
+
+const updateWeeklyOffSchema = z.object({
+  weekday: z.union([z.string(), z.number().int()]).optional(),
+  effectiveFrom: z.string().min(1).optional(),
+  effectiveTo: z.string().optional().nullable(),
+});
 
 // CREATE WEEKLY OFF
 export const createWeeklyOff = async (
