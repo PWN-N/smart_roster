@@ -1,0 +1,139 @@
+
+.profile-wrapper {
+  position: relative;
+}
+
+.profile-trigger {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 4px 8px;
+  background: #ffffff;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  cursor: pointer;
+  text-align: left;
+}
+
+.profile-trigger:hover {
+  background: #f7f7f7;
+  border-color: #eeeeee;
+}
+
+.profile-avatar {
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.profile-initials {
+  display: grid;
+  place-items: center;
+  background: #fff0e5;
+  color: #d96b25;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.profile-trigger-info {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.profile-trigger-info strong {
+  font-size: 12px;
+  color: #333333;
+}
+
+.profile-trigger-info span {
+  font-size: 10px;
+  color: #999999;
+}
+
+.profile-chevron {
+  color: #888888;
+  transition: transform 0.2s ease;
+}
+
+.profile-chevron.rotated {
+  transform: rotate(180deg);
+}
+
+/* Dropdown */
+
+.profile-dropdown {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  z-index: 100;
+  width: 250px;
+  background: #ffffff;
+  border: 1px solid #eaeaea;
+  border-radius: 8px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.09);
+  overflow: hidden;
+}
+
+.profile-dropdown-header {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 16px;
+  border-bottom: 1px solid #eeeeee;
+}
+
+.profile-dropdown-header strong {
+  display: block;
+  font-size: 12px;
+  color: #333333;
+}
+
+.profile-dropdown-header span {
+  display: block;
+  margin-top: 4px;
+  font-size: 10px;
+  color: #999999;
+  word-break: break-word;
+}
+
+.profile-menu {
+  padding: 7px;
+}
+
+.profile-menu-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 10px;
+  background: transparent;
+  border: none;
+  border-radius: 5px;
+  color: #666666;
+  font-size: 12px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.profile-menu-item:hover {
+  background: #f7f7f7;
+  color: #222222;
+}
+
+.profile-menu-divider {
+  height: 1px;
+  margin: 6px 4px;
+  background: #eeeeee;
+}
+
+.logout-item {
+  color: #dc5555;
+}
+
+.logout-item:hover {
+  background: #fff1f1;
+  color: #dc4444;
+}

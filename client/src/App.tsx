@@ -4,6 +4,7 @@ import { ChevronRight, Home } from "lucide-react";
 import Sidebar from "./components/layout/Sidebar";
 import SearchBar from "./components/layout/SearchBar";
 import Notifications from "./components/layout/Notifications";
+import UserProfile from "./components/layout/UserProfile";
 import "./App.css";
 
 const pageInfo: Record<
