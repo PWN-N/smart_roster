@@ -3,7 +3,7 @@ import calendar
 from collections import defaultdict
 from datetime import date, timedelta
 
-from ortools.sat.python import cp_model
+from ortools.sat.python import cp_model  # pyright: ignore[reportMissingImports]
 
 
 def parse_date(value):
