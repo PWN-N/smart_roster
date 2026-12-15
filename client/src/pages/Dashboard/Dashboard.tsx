@@ -37,6 +37,7 @@ function StatCard({ title, value, subtitle, icon: Icon }: StatCardProps) {
 }
 
 const today = new Date();
+const startOfToday = new Date(today.getFullYear(), today.getMonth(), today.getDate());
 const monthStart = new Date(today.getFullYear(), today.getMonth(), 1);
 const monthEnd = new Date(today.getFullYear(), today.getMonth() + 1, 0, 23, 59, 59, 999);
 const dateLabel = (value: string | null | undefined) => value ? new Date(value).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" }) : "—";
@@ -85,6 +86,7 @@ function Dashboard() {
       try {
         for (let page = 2; rosterRows.length < rosterCount; page += 1) {
           const response = await rosterApi.list({ page, pageSize: 100 });
+          if (response.data.length === 0) throw new Error("Roster pagination ended before all records were retrieved");
           rosterRows.push(...response.data);
         }
         next.rosters = rosterRows;
@@ -137,7 +139,7 @@ function Dashboard() {
   const currentMonthLeaves = useMemo(() => (data.leaves ?? []).filter((leave) => leave.status === "APPROVED" && new Date(leave.startDate) <= monthEnd && new Date(leave.endDate) >= monthStart), [data.leaves]);
   const upcomingLeaves = useMemo(() => (data.leaves ?? []).filter((leave) => leave.status === "APPROVED" && new Date(leave.endDate) >= today).sort((a, b) => a.startDate.localeCompare(b.startDate)).slice(0, 5), [data.leaves]);
   const pendingLeaves = useMemo(() => (data.leaves ?? []).filter((leave) => leave.status === "PENDING").sort((a, b) => b.createdAt.localeCompare(a.createdAt)), [data.leaves]);
-  const availableCompOffs = useMemo(() => (data.compOffs ?? []).filter((item) => item.status === "AVAILABLE" && (!item.expiryDate || new Date(item.expiryDate) >= today)).length, [data.compOffs]);
+  const availableCompOffs = useMemo(() => (data.compOffs ?? []).filter((item) => item.status === "AVAILABLE" && (!item.expiryDate || new Date(item.expiryDate) >= startOfToday)).length, [data.compOffs]);
   const unresolvedConflicts = useMemo(() => (data.conflicts ?? []).filter((conflict) => !conflict.isResolved), [data.conflicts]);
   const conflictCounts = useMemo(() => ({ ERROR: unresolvedConflicts.filter((item) => item.severity === "ERROR").length, WARNING: unresolvedConflicts.filter((item) => item.severity === "WARNING").length, INFO: unresolvedConflicts.filter((item) => item.severity === "INFO").length }), [unresolvedConflicts]);
   const latestActivities = useMemo(() => {
@@ -152,6 +154,7 @@ function Dashboard() {
   }, [data.rosters, data.leaves, data.conflicts]);
 
   const currentRoster = data.currentRoster;
+  const conflictTargetId = unresolvedConflicts[0]?.rosterId ?? currentRoster?.id;
   const scheduledEntryCount = currentRoster?.entries.filter((entry) => entry.status === "SCHEDULED").length;
   const unresolvedCurrentConflicts = currentRoster?.conflicts.filter((conflict) => !conflict.isResolved).length;
   return <div className="dashboard">
@@ -171,7 +174,7 @@ function Dashboard() {
 
     <section className="dashboard-grid">
       <article className="dashboard-panel roster-panel"><div className="panel-header"><div><h3>Roster Overview</h3><p>{monthLabel}</p></div>{currentRoster && <Link className="icon-action" to={`/roster/${currentRoster.id}`} aria-label="View current roster"><ArrowUpRight size={18}/></Link>}</div>
-        {loading && !data.rosters ? <div className="panel-skeleton"><i/><i/><i/></div> : data.errors.rosters || data.errors.currentRoster ? <div className="dashboard-empty">Roster data could not be loaded.</div> : !currentRoster ? <div className="dashboard-empty">No roster exists for this month yet.<Link to="/roster">Open roster management <ArrowRight size={14}/></Link></div> : <>
+        {loading && !data.rosters ? <div className="panel-skeleton"><i/><i/><i/></div> : data.errors.rosters || data.errors.currentRoster ? <div className="dashboard-empty">Roster data could not be loaded.</div> : !currentRoster ? <><div className="dashboard-empty">No roster exists for this month yet.<Link to="/roster">Open roster management <ArrowRight size={14}/></Link></div><div className="roster-metrics"><div><strong>{data.rosters?.filter((roster) => roster.status === "PUBLISHED").length ?? 0}</strong><span>Published rosters</span></div></div></> : <>
           <div className="roster-summary"><div><span className="summary-label">Roster status</span><h2>{currentRoster.status}</h2></div><span className={`status-pill status-${currentRoster.status.toLowerCase()}`}>Version {currentRoster.version}</span></div>
           <div className="roster-metrics"><div><strong>{scheduledEntryCount ?? "—"}</strong><span>Scheduled entries</span></div><div><strong>{unresolvedCurrentConflicts ?? "—"}</strong><span>Unresolved conflicts</span></div><div><strong>{data.rosters?.filter((roster) => roster.status === "PUBLISHED").length ?? 0}</strong><span>Published rosters</span></div></div>
           <Link className="text-action" to={`/roster/${currentRoster.id}`}>View roster details <ArrowRight size={15}/></Link>
@@ -185,7 +188,7 @@ function Dashboard() {
 
     <section className="dashboard-grid lower-grid">
       <article className="dashboard-panel conflicts-panel"><div className="panel-header"><div><h3>Unresolved Conflicts</h3><p>Latest roster version for each month</p></div>{currentRoster && <Link className="text-action" to={`/roster/${currentRoster.id}`}>Open roster <ArrowRight size={14}/></Link>}</div>
-        {data.errors.conflicts ? <div className="dashboard-empty">Conflict totals are unavailable.</div> : !data.conflicts ? <div className="panel-skeleton"><i/><i/><i/></div> : <><div className="conflict-counts"><Link to={currentRoster ? `/roster/${currentRoster.id}` : "/roster"} className="conflict-count error"><AlertTriangle size={16}/><strong>{conflictCounts.ERROR}</strong><span>ERROR</span></Link><Link to={currentRoster ? `/roster/${currentRoster.id}` : "/roster"} className="conflict-count warning"><AlertTriangle size={16}/><strong>{conflictCounts.WARNING}</strong><span>WARNING</span></Link><Link to={currentRoster ? `/roster/${currentRoster.id}` : "/roster"} className="conflict-count info"><CalendarCheck size={16}/><strong>{conflictCounts.INFO}</strong><span>INFO</span></Link></div><div className="conflict-recent">{unresolvedConflicts.slice(0, 3).map((conflict) => <Link to={`/roster/${conflict.rosterId}`} className="conflict-preview" key={conflict.id}><span className={`severity-dot ${conflict.severity.toLowerCase()}`}/><span><strong>{conflict.code}</strong><small>{conflict.message}</small></span><ArrowRight size={14}/></Link>)}</div>{unresolvedConflicts.length === 0 && <div className="compact-empty">No unresolved conflicts across the latest monthly roster versions.</div>}</>}
+        {data.errors.conflicts ? <div className="dashboard-empty">Conflict totals are unavailable.</div> : !data.conflicts ? <div className="panel-skeleton"><i/><i/><i/></div> : <><div className="conflict-counts"><Link to={conflictTargetId ? `/roster/${conflictTargetId}` : "/roster"} className="conflict-count error"><AlertTriangle size={16}/><strong>{conflictCounts.ERROR}</strong><span>ERROR</span></Link><Link to={conflictTargetId ? `/roster/${conflictTargetId}` : "/roster"} className="conflict-count warning"><AlertTriangle size={16}/><strong>{conflictCounts.WARNING}</strong><span>WARNING</span></Link><Link to={conflictTargetId ? `/roster/${conflictTargetId}` : "/roster"} className="conflict-count info"><CalendarCheck size={16}/><strong>{conflictCounts.INFO}</strong><span>INFO</span></Link></div><div className="conflict-recent">{unresolvedConflicts.slice(0, 3).map((conflict) => <Link to={`/roster/${conflict.rosterId}`} className="conflict-preview" key={conflict.id}><span className={`severity-dot ${conflict.severity.toLowerCase()}`}/><span><strong>{conflict.code}</strong><small>{conflict.message}</small></span><ArrowRight size={14}/></Link>)}</div>{unresolvedConflicts.length === 0 && <div className="compact-empty">No unresolved conflicts across the latest monthly roster versions.</div>}</>}
       </article>
 
       <article className="dashboard-panel alerts-panel"><div className="panel-header"><div><h3>Leave Requests</h3><p>Most recent requests from employees</p></div><span className="alert-total">{data.leaves ? data.leaves.length : "—"} records</span></div>{data.errors.leaves ? <div className="dashboard-empty">Recent leave requests unavailable.</div> : !data.leaves ? <div className="panel-skeleton"><i/><i/><i/></div> : pendingLeaves.slice(0, 4).length ? <div className="alerts-list">{pendingLeaves.slice(0, 4).map((leave) => <div className="alert-item" key={leave.id}><div className="alert-icon warning"><Clock3 size={17}/></div><div className="alert-content"><h4>{fullName(leave)}</h4><p>{leave.leaveType} · {dateLabel(leave.startDate)} – {dateLabel(leave.endDate)}</p></div><span className="leave-status">Pending</span></div>)}</div> : <div className="dashboard-empty">No pending leave requests.</div>}<Link className="text-action" to="/time-off">View time off <ArrowRight size={15}/></Link></article>
