@@ -5,7 +5,6 @@ import {
   Settings,
   LogOut,
   ChevronDown,
-  CircleUserRound,
 } from "lucide-react";
 
 import "./UserProfile.css";
