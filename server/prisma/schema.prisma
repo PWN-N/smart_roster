@@ -26,6 +26,9 @@ model Employee {
   ledPods Pod[]   @relation("PodLead")
 
   assignments EmployeeAssignment[]
+  leaves      Leave[]
+  weeklyOffs  WeeklyOff[]
+  compOffs    CompOff[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -184,4 +187,82 @@ model CalendarException {
   @@unique([calendarId, date])
   @@index([date])
   @@index([holidayId])
+}
+
+enum LeaveStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  CANCELLED
+}
+
+enum LeaveType {
+  CASUAL
+  SICK
+  EARNED
+  UNPAID
+  OTHER
+}
+
+enum CompOffStatus {
+  AVAILABLE
+  USED
+  EXPIRED
+}
+
+model Leave {
+  id String @id @default(cuid())
+
+  employeeId String
+  employee   Employee @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+
+  leaveType LeaveType
+  status    LeaveStatus @default(PENDING)
+
+  startDate DateTime @db.Date
+  endDate   DateTime @db.Date
+  reason    String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([employeeId, startDate, endDate])
+  @@index([status])
+}
+
+model WeeklyOff {
+  id String @id @default(cuid())
+
+  employeeId String
+  employee   Employee @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+
+  weekday       Weekday
+  effectiveFrom DateTime  @db.Date
+  effectiveTo   DateTime? @db.Date
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([employeeId, weekday])
+  @@index([effectiveFrom, effectiveTo])
+}
+
+model CompOff {
+  id String @id @default(cuid())
+
+  employeeId String
+  employee   Employee @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+
+  earnedDate DateTime  @db.Date
+  expiryDate DateTime? @db.Date
+  usedDate   DateTime? @db.Date
+
+  status CompOffStatus @default(AVAILABLE)
+  reason String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([employeeId, status])
+  @@index([earnedDate])
 }
