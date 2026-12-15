@@ -41,7 +41,8 @@ model Brand {
   description String?
   isActive    Boolean @default(true)
 
-  assignments EmployeeAssignment[]
+  assignments        EmployeeAssignment[]
+  operatingCalendars OperatingCalendar[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -54,7 +55,8 @@ model Process {
   description String?
   isActive    Boolean @default(true)
 
-  assignments EmployeeAssignment[]
+  assignments        EmployeeAssignment[]
+  operatingCalendars OperatingCalendar[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -97,4 +99,89 @@ model EmployeeAssignment {
   @@unique([employeeId, brandId, processId])
   @@index([employeeId])
   @@index([brandId, processId])
+}
+
+enum Weekday {
+  MONDAY
+  TUESDAY
+  WEDNESDAY
+  THURSDAY
+  FRIDAY
+  SATURDAY
+  SUNDAY
+}
+
+model OperatingCalendar {
+  id   String @id @default(cuid())
+  name String
+
+  brandId   String
+  processId String
+
+  brand   Brand   @relation(fields: [brandId], references: [id], onDelete: Cascade)
+  process Process @relation(fields: [processId], references: [id], onDelete: Cascade)
+
+  isActive Boolean @default(true)
+
+  dayRules   OperatingDayRule[]
+  exceptions CalendarException[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([brandId, processId])
+  @@index([brandId])
+  @@index([processId])
+}
+
+model OperatingDayRule {
+  id String @id @default(cuid())
+
+  calendarId String
+  calendar   OperatingCalendar @relation(fields: [calendarId], references: [id], onDelete: Cascade)
+
+  weekday      Weekday
+  isOperating  Boolean @default(true)
+  minimumStaff Int     @default(1)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([calendarId, weekday])
+  @@index([calendarId])
+}
+
+model Holiday {
+  id          String   @id @default(cuid())
+  name        String
+  date        DateTime @db.Date
+  description String?
+
+  exceptions CalendarException[]
+
+  createdAt DateTime @default(now())
+
+  @@index([date])
+}
+
+model CalendarException {
+  id String @id @default(cuid())
+
+  calendarId String
+  holidayId  String?
+
+  calendar OperatingCalendar @relation(fields: [calendarId], references: [id], onDelete: Cascade)
+  holiday  Holiday?          @relation(fields: [holidayId], references: [id], onDelete: SetNull)
+
+  date           DateTime @db.Date
+  isOperatingDay Boolean
+  minimumStaff   Int?
+  reason         String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([calendarId, date])
+  @@index([date])
+  @@index([holidayId])
 }
