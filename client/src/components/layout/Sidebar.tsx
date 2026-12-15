@@ -11,6 +11,8 @@ import {
   Settings,
   ChevronLeft,
   CalendarCheck,
+  CalendarRange,
+  Heart,
 } from "lucide-react";
 
 import "./Sidebar.css";
@@ -69,11 +71,14 @@ const navigationGroups = [
         path: "/time-off",
         icon: CalendarOff,
       },
+      { label: "Weekly Offs", path: "/weekly-offs", icon: CalendarRange },
+      { label: "Comp Offs", path: "/comp-offs", icon: CalendarOff },
       {
         label: "Scheduling Rules",
         path: "/scheduling-rules",
         icon: ClipboardList,
       },
+      { label: "Preferences", path: "/preferences", icon: Heart },
     ],
   },
 ];

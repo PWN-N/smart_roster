@@ -7,6 +7,8 @@ import SearchBar from "./components/layout/SearchBar";
 import Notifications from "./components/layout/Notifications";
 import UserProfile from "./components/layout/UserProfile";
 import Dashboard from "./pages/Dashboard/Dashboard";
+import ResourcePage from "./pages/ResourcePage";
+import RosterPage from "./pages/RosterPage";
 
 import "./App.css";
 
@@ -65,6 +67,10 @@ const pageInfo: Record<string, PageInfo> = {
     description: "Manage employee leave and availability.",
   },
 
+  "/weekly-offs": { title: "Weekly Offs", section: "Scheduling", description: "Manage recurring employee days off." },
+  "/comp-offs": { title: "Comp Offs", section: "Scheduling", description: "Manage earned and used compensatory time off." },
+  "/preferences": { title: "Employee Preferences", section: "Scheduling", description: "Manage employee scheduling preferences." },
+
   "/scheduling-rules": {
     title: "Scheduling Rules",
     section: "Scheduling",
@@ -81,7 +87,8 @@ const pageInfo: Record<string, PageInfo> = {
 function App() {
   const location = useLocation();
 
-  const currentPage: PageInfo = pageInfo[location.pathname] ?? {
+  const matchedPath = location.pathname.startsWith("/roster/") ? "/roster" : location.pathname;
+  const currentPage: PageInfo = pageInfo[matchedPath] ?? {
     title: "Page Not Found",
     section: "Workspace",
     description: "The requested page could not be found.",
@@ -136,16 +143,7 @@ function App() {
         {/* Page Content */}
         <div className="app-page-content">
 
-          {location.pathname === "/" ? (
-            <Dashboard />
-          ) : (
-            <section className="page-content">
-              <h2>{currentPage.title}</h2>
-              <p>
-                This page will be developed in the next steps.
-              </p>
-            </section>
-          )}
+          {location.pathname === "/" ? <Dashboard /> : matchedPath === "/roster" ? <RosterPage /> : pageInfo[matchedPath] && matchedPath !== "/settings" ? <ResourcePage path={matchedPath} /> : <section className="page-content"><h2>{currentPage.title}</h2><p>Workspace settings are not connected to a backend endpoint yet.</p></section>}
 
         </div>
 
