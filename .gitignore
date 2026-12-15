@@ -1,12 +1,14 @@
 # ==============================
 # Dependencies
 # ==============================
-node_modules/
+# Install these from the committed package manifests and lockfiles.
 **/node_modules/
 
 # ==============================
 # Environment variables
 # ==============================
+# Keep real credentials and machine-specific settings out of Git.
+# Commit .env.example with placeholder values so others know what to configure.
 .env
 .env.*
 !.env.example
@@ -14,6 +16,7 @@ node_modules/
 # ==============================
 # Build outputs
 # ==============================
+# Generated locally or by CI; commit the source files that produce them.
 dist/
 build/
 out/
@@ -47,8 +50,7 @@ htmlcov/
 # ==============================
 # Prisma
 # ==============================
-# Keep migrations committed
-# Ignore generated Prisma client if generated locally
+# Commit schema and migrations. Ignore only generated artifacts.
 **/generated/
 
 # ==============================
@@ -75,6 +77,8 @@ Thumbs.db
 # ==============================
 # Database files and backups
 # ==============================
+# Keep schema, migrations, and intentional seed data in text formats in Git.
+# Local database state and backups are machine-specific.
 *.sqlite
 *.sqlite3
 *.db
