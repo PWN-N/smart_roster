@@ -29,6 +29,7 @@ model Employee {
   leaves      Leave[]
   weeklyOffs  WeeklyOff[]
   compOffs    CompOff[]
+  preferences EmployeePreference[]
 
   rosterConflicts RosterConflict[] @relation("EmployeeRosterConflicts")
 
@@ -48,6 +49,8 @@ model Brand {
 
   assignments        EmployeeAssignment[]
   operatingCalendars OperatingCalendar[]
+  preferences      EmployeePreference[]
+  schedulingRules SchedulingRule[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -62,6 +65,8 @@ model Process {
 
   assignments        EmployeeAssignment[]
   operatingCalendars OperatingCalendar[]
+  preferences      EmployeePreference[]
+  schedulingRules SchedulingRule[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -76,6 +81,7 @@ model Pod {
   lead           Employee? @relation("PodLead", fields: [leadEmployeeId], references: [id], onDelete: SetNull)
 
   members Employee[] @relation("PodMembers")
+  schedulingRules SchedulingRule[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -369,4 +375,41 @@ model RosterConflict {
   @@index([rosterId, severity])
   @@index([employeeId, date])
   @@index([isResolved])
+}
+
+
+enum PreferenceType {
+  PREFERRED_DAY_OFF
+  PREFERRED_WORK_DAY
+  PREFERRED_BRAND
+  PREFERRED_PROCESS
+}
+
+model EmployeePreference {
+  id         String         @id @default(cuid())
+
+  employeeId String
+  employee   Employee       @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+
+  type       PreferenceType
+
+  weekday    Weekday?
+  date       DateTime?      @db.Date
+
+  brandId    String?
+  brand      Brand?         @relation(fields: [brandId], references: [id], onDelete: Cascade)
+
+  processId  String?
+  process    Process?       @relation(fields: [processId], references: [id], onDelete: Cascade)
+
+  weight     Int            @default(3)
+  isActive   Boolean        @default(true)
+
+  createdAt  DateTime       @default(now())
+  updatedAt  DateTime       @updatedAt
+
+  @@index([employeeId, type])
+  @@index([brandId])
+  @@index([processId])
+  @@index([date])
 }
