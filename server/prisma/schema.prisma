@@ -30,6 +30,8 @@ model Employee {
   weeklyOffs  WeeklyOff[]
   compOffs    CompOff[]
 
+  rosterConflicts RosterConflict[] @relation("EmployeeRosterConflicts")
+
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
@@ -95,6 +97,9 @@ model EmployeeAssignment {
   isActive  Boolean @default(true)
   isPrimary Boolean @default(false)
   priority  Int     @default(1)
+
+  rosterEntries   RosterEntry[]
+  rosterConflicts RosterConflict[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -265,4 +270,103 @@ model CompOff {
 
   @@index([employeeId, status])
   @@index([earnedDate])
+}
+
+enum RosterStatus {
+  DRAFT
+  GENERATED
+  PUBLISHED
+  ARCHIVED
+}
+
+enum RosterEntryStatus {
+  SCHEDULED
+  CANCELLED
+}
+
+enum RosterEntrySource {
+  GENERATED
+  MANUAL
+}
+
+enum ConflictSeverity {
+  INFO
+  WARNING
+  ERROR
+}
+
+model Roster {
+  id String @id @default(cuid())
+
+  month   Int
+  year    Int
+  version Int @default(1)
+
+  status RosterStatus @default(DRAFT)
+
+  generatedAt DateTime?
+  publishedAt DateTime?
+
+  entries   RosterEntry[]
+  conflicts RosterConflict[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([year, month, version])
+  @@index([year, month])
+  @@index([status])
+}
+
+model RosterEntry {
+  id String @id @default(cuid())
+
+  rosterId     String
+  assignmentId String
+
+  roster     Roster             @relation(fields: [rosterId], references: [id], onDelete: Cascade)
+  assignment EmployeeAssignment @relation(fields: [assignmentId], references: [id], onDelete: Restrict)
+
+  date DateTime @db.Date
+
+  status RosterEntryStatus @default(SCHEDULED)
+  source RosterEntrySource @default(GENERATED)
+
+  notes String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([rosterId, assignmentId, date])
+  @@index([rosterId, date])
+  @@index([assignmentId, date])
+}
+
+model RosterConflict {
+  id String @id @default(cuid())
+
+  rosterId     String
+  employeeId   String?
+  assignmentId String?
+
+  roster Roster @relation(fields: [rosterId], references: [id], onDelete: Cascade)
+
+  employee Employee? @relation("EmployeeRosterConflicts", fields: [employeeId], references: [id], onDelete: SetNull)
+
+  assignment EmployeeAssignment? @relation(fields: [assignmentId], references: [id], onDelete: SetNull)
+
+  date DateTime? @db.Date
+
+  code     String
+  message  String
+  severity ConflictSeverity @default(ERROR)
+
+  isResolved Boolean @default(false)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([rosterId, severity])
+  @@index([employeeId, date])
+  @@index([isResolved])
 }
