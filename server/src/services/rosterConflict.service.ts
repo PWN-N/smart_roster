@@ -1,10 +1,11 @@
 import { prisma } from "../config/prisma.js";
 import type { Prisma } from "../generated/prisma/client.js";
+import { createHash } from "node:crypto";
 
 const weekday = (date: Date) => date.toLocaleDateString("en-US", { weekday: "long", timeZone: "UTC" }).toUpperCase();
 const dayKey = (date: Date) => date.toISOString().slice(0, 10);
 type Finding = { employeeId?: string; assignmentId?: string; brandId?: string; processId?: string; date?: Date; code: string; severity?: "INFO" | "WARNING" | "ERROR"; message: string };
-const conflictKey = (c: Pick<Finding, "code" | "date" | "employeeId" | "assignmentId" | "brandId" | "processId">) => [c.code, c.date ? dayKey(c.date) : "", c.employeeId ?? "", c.assignmentId ?? "", c.brandId ?? "", c.processId ?? ""].join("|");
+const conflictKey = (c: Pick<Finding, "code" | "date" | "employeeId" | "assignmentId" | "brandId" | "processId">) => createHash("sha256").update(JSON.stringify([c.code, c.date ? dayKey(c.date) : "", c.employeeId ?? "", c.assignmentId ?? "", c.brandId ?? "", c.processId ?? ""])).digest("hex");
 
 /** Reconciles current findings with stored conflicts, resolving stale records instead of deleting history. */
 export async function detectRosterConflicts(rosterId: string, options: { client?: Prisma.TransactionClient; persist?: boolean } = {}) {
@@ -22,7 +23,7 @@ export async function detectRosterConflicts(rosterId: string, options: { client?
   const [leaves, weeklyOffs, calendars, rules, compOffs, existing, eligibleAssignments] = await Promise.all([
     db.leave.findMany({ where: { status: "APPROVED", startDate: { lte: end }, endDate: { gte: start } } }),
     db.weeklyOff.findMany({ where: { effectiveFrom: { lte: end }, OR: [{ effectiveTo: null }, { effectiveTo: { gte: start } }] } }),
-    db.operatingCalendar.findMany({ where: { isActive: true }, include: { dayRules: true, exceptions: true } }),
+    db.operatingCalendar.findMany({ where: { isActive: true, brand: { isActive: true }, process: { isActive: true } }, include: { dayRules: true, exceptions: true } }),
     db.schedulingRule.findMany({ where: { isActive: true, OR: [{ effectiveFrom: null }, { effectiveFrom: { lte: end } }], AND: [{ OR: [{ effectiveTo: null }, { effectiveTo: { gte: start } }] }] } }),
     db.compOff.findMany({ where: { OR: [{ usedDate: { gte: start, lte: end } }, { expiryDate: { gte: start, lte: end } }] } }),
     db.rosterConflict.findMany({ where: { rosterId } }),
@@ -77,7 +78,7 @@ export async function detectRosterConflicts(rosterId: string, options: { client?
     for (let day = new Date(start); day <= end; day.setUTCDate(day.getUTCDate() + 1)) {
       const date = new Date(day); const ex = calendar.exceptions.find((x) => dayKey(x.date) === dayKey(date));
       const rule = calendar.dayRules.find((x) => x.weekday === weekday(date));
-      if (!ex && !rule) { add({ date, code: "MISSING_OPERATING_RULE", severity: "WARNING", message: `Missing ${weekday(date)} rule for calendar ${calendar.name}.` }); continue; }
+      if (!ex && !rule) { add({ date, brandId: calendar.brandId, processId: calendar.processId, code: "MISSING_OPERATING_RULE", severity: "WARNING", message: `Missing ${weekday(date)} rule for calendar ${calendar.name}.` }); continue; }
       const operating = ex ? ex.isOperatingDay : rule!.isOperating;
       const minimum = ex?.minimumStaff ?? rule?.minimumStaff ?? 0;
       if (!operating || minimum < 1) continue;
@@ -107,14 +108,15 @@ export async function detectRosterConflicts(rosterId: string, options: { client?
   const unique = new Map<string, Finding>();
   for (const f of findings) unique.set(conflictKey(f), f);
   const seen = new Set<string>();
+  const retained = new Set<string>();
   const reconcile = async (tx: Prisma.TransactionClient | typeof prisma) => {
     for (const f of unique.values()) {
       const key = conflictKey(f); seen.add(key);
-      const previous = existing.find((c) => c.identityKey === key) ?? existing.find((c) => !c.identityKey && c.code === f.code && (c.date ? dayKey(c.date) : "") === (f.date ? dayKey(f.date) : "") && c.employeeId === (f.employeeId ?? null) && c.assignmentId === (f.assignmentId ?? null));
-      if (previous) await tx.rosterConflict.update({ where: { id: previous.id }, data: { identityKey: key, message: f.message, severity: f.severity ?? "ERROR", isResolved: false } });
+      const previous = existing.find((c) => c.identityKey === key && !retained.has(c.id)) ?? existing.find((c) => !c.identityKey && !retained.has(c.id) && c.code === f.code && (c.date ? dayKey(c.date) : "") === (f.date ? dayKey(f.date) : "") && c.employeeId === (f.employeeId ?? null) && c.assignmentId === (f.assignmentId ?? null));
+      if (previous) { retained.add(previous.id); await tx.rosterConflict.update({ where: { id: previous.id }, data: { identityKey: key, message: f.message, severity: f.severity ?? "ERROR", isResolved: false } }); }
       else await tx.rosterConflict.upsert({ where: { rosterId_identityKey: { rosterId, identityKey: key } }, create: { rosterId, identityKey: key, employeeId: f.employeeId, assignmentId: f.assignmentId, date: f.date, code: f.code, message: f.message, severity: f.severity ?? "ERROR" }, update: { message: f.message, severity: f.severity ?? "ERROR", isResolved: false } });
     }
-    for (const c of existing) if (!seen.has(c.identityKey ?? conflictKey({ code: c.code, date: c.date ?? undefined, employeeId: c.employeeId ?? undefined, assignmentId: c.assignmentId ?? undefined })) && !c.isResolved) await tx.rosterConflict.update({ where: { id: c.id }, data: { isResolved: true } });
+    for (const c of existing) if (!retained.has(c.id) && !seen.has(c.identityKey ?? conflictKey({ code: c.code, date: c.date ?? undefined, employeeId: c.employeeId ?? undefined, assignmentId: c.assignmentId ?? undefined })) && !c.isResolved) await tx.rosterConflict.update({ where: { id: c.id }, data: { isResolved: true } });
   };
   if (options.persist === false) return [...unique.values()].map((f) => ({ ...f, isResolved: false }));
   if (options.client) await reconcile(options.client);

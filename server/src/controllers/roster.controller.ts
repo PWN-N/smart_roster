@@ -87,9 +87,12 @@ export async function editRosterEntry(req: Request, res: Response) {
       const assignmentId = parsed.data.assignmentId ?? entry.assignmentId;
       const assignment = await tx.employeeAssignment.findUnique({ where: { id: assignmentId }, include: { employee: true, brand: true, process: true } });
       if (!assignment || !assignment.isActive || assignment.employee.status !== "ACTIVE" || !assignment.brand.isActive || !assignment.process.isActive) throw new Error("INVALID_ASSIGNMENT");
+      const beforeFindings = await detectRosterConflicts(rosterId, { client: tx, persist: false });
+      const findingKey = (f: { code: string; date?: Date | null; employeeId?: string | null; assignmentId?: string | null; brandId?: string | null; processId?: string | null }) => JSON.stringify([f.code, f.date?.toISOString().slice(0, 10) ?? "", f.employeeId ?? "", f.assignmentId ?? "", f.brandId ?? "", f.processId ?? ""]);
+      const previousKeys = new Set((beforeFindings ?? []).map(findingKey));
       const updated = await tx.rosterEntry.update({ where: { id: entryId }, data: { assignmentId, date: newDate, status: parsed.data.status, notes: parsed.data.notes, source: "MANUAL" }, include: entryInclude });
       const findings = await detectRosterConflicts(rosterId, { client: tx, persist: false });
-      const blocking = findings?.filter((f) => f.severity === "ERROR" && f.isResolved !== true) ?? [];
+      const blocking = findings?.filter((f) => f.severity === "ERROR" && f.isResolved !== true && !previousKeys.has(findingKey(f))) ?? [];
       if (blocking.length) throw new Error(`ROSTER_RULES:${[...new Set(blocking.map((f) => f.code))].join(",")}`);
       return { updated, conflicts: findings };
     }, { isolationLevel: "Serializable" });
