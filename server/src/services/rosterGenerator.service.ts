@@ -13,10 +13,9 @@ function runPythonScheduler(payload: unknown): Promise<any> {
   return new Promise((resolvePromise, reject) => {
     const schedulerDirectory = resolve(process.cwd(), "../scheduler");
 
-    const pythonExecutable = resolve(
-      schedulerDirectory,
-      ".venv/bin/python"
-    );
+    const pythonExecutable = process.env.PYTHON_EXECUTABLE
+      ? resolve(process.env.PYTHON_EXECUTABLE)
+      : resolve(schedulerDirectory, ".venv/bin/python");
 
     const scriptPath = resolve(schedulerDirectory, "main.py");
 

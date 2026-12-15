@@ -22,7 +22,8 @@ RUN npx prisma generate \
 FROM node:22-bookworm-slim AS runtime
 
 ENV NODE_ENV=production \
-    PORT=5000
+    PORT=5000 \
+    PYTHON_EXECUTABLE=/opt/scheduler-venv/bin/python
 
 WORKDIR /app/server
 
@@ -39,11 +40,9 @@ COPY --from=python-deps --chown=node:node /usr/local/lib/libpython3.12.so.1.0 /u
 COPY --from=python-deps --chown=node:node /usr/local/lib/python3.12 /usr/local/lib/python3.12
 COPY --from=python-deps --chown=node:node /opt/scheduler-venv /opt/scheduler-venv
 
-# rosterGenerator.service.ts uses scheduler/.venv/bin/python. This is a fresh
-# image-built environment; no host virtual environment is copied into the image.
+# Keep the container-owned interpreter and scheduler code readable by Node's
+# unprivileged runtime user. No host virtual environment is copied into the image.
 RUN ln -s /usr/local/bin/python3.12 /usr/local/bin/python3 \
-    && mkdir -p /app/scheduler/.venv/bin \
-    && ln -s /opt/scheduler-venv/bin/python /app/scheduler/.venv/bin/python \
     && chown -R node:node /app/server /app/scheduler /opt/scheduler-venv
 
 USER node
