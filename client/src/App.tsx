@@ -43,6 +43,8 @@ const pageInfo: Record<string, PageInfo> = {
     description: "Manage operational processes.",
   },
 
+  "/pods": { title: "Pods", section: "Organization", description: "Manage teams, leads and employee membership." },
+
   "/assignments": {
     title: "Assignments",
     section: "Organization",

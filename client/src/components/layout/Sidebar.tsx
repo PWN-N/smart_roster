@@ -46,6 +46,7 @@ const navigationGroups = [
         path: "/processes",
         icon: Workflow,
       },
+      { label: "Pods", path: "/pods", icon: Users },
       {
         label: "Assignments",
         path: "/assignments",
