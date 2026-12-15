@@ -124,12 +124,20 @@ async function main() {
   await addAssignment(8, 6, 0, false, 3);
   await addAssignment(9, 7, 2, false, 2);
   await addAssignment(9, 5, 2, false, 3);
-  // Remaining specialists carry a small number of additional process assignments.
-  for (let employeeIndex = 10; employeeIndex < employees.length; employeeIndex += 1) {
-    const firstPair = (employeeIndex - 10) % (brands.length * processes.length);
-    const secondPair = (firstPair + 13) % (brands.length * processes.length);
-    for (const pairIndex of new Set([firstPair, secondPair])) await addAssignment(employeeIndex, Math.floor(pairIndex / processes.length), pairIndex % processes.length, false, 3);
-  }
+  // Cross-trained cover handles the dedicated owner's weekly off on that
+  // process's operating weekday; the 365-day pair needs two staggered backups.
+  await addAssignment(10, 0, 0, false, 2);
+  await addAssignment(10, 1, 1, false, 2);
+  await addAssignment(11, 2, 2, false, 2);
+  await addAssignment(12, 3, 3, false, 2);
+  await addAssignment(13, 4, 4, false, 2);
+  const desiredAssignmentIds = [...new Set([...assignmentsByPair.values()].flat())];
+  // Retain superseded seed assignment rows for history, but deactivate them so
+  // rerunning this seed converges to the declared demo staffing model.
+  await prisma.employeeAssignment.updateMany({
+    where: { employeeId: { in: employees.map((employee) => employee.id) }, brandId: { in: brands.map((brand) => brand.id) }, processId: { in: processes.map((process) => process.id) }, isActive: true, id: { notIn: desiredAssignmentIds } },
+    data: { isActive: false },
+  });
 
   const holidayIds = new Map<string, string>();
   for (const holiday of holidays) {
@@ -251,7 +259,7 @@ async function main() {
     prisma.pod.count({ where: { id: { in: pods.map((pod) => pod.id) } } }),
     prisma.brand.count({ where: { id: { in: seededBrandIds } } }),
     prisma.process.count({ where: { id: { in: seededProcessIds } } }),
-    prisma.employeeAssignment.count({ where: { employeeId: { in: employees.map((employee) => employee.id) }, brandId: { in: seededBrandIds }, processId: { in: seededProcessIds } } }),
+    prisma.employeeAssignment.count({ where: { isActive: true, employeeId: { in: employees.map((employee) => employee.id) }, brandId: { in: seededBrandIds }, processId: { in: seededProcessIds } } }),
     prisma.operatingCalendar.count({ where: { brandId: { in: seededBrandIds }, processId: { in: seededProcessIds } } }),
     prisma.calendarException.count({ where: { calendar: { brandId: { in: seededBrandIds } } } }),
     prisma.leave.count({ where: { employeeId: { in: employees.map((employee) => employee.id) }, reason: { contains: "demo" } } }),
