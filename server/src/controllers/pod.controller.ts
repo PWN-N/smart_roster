@@ -104,8 +104,17 @@ export const getPods = async (_req: Request, res: Response) => {
 // GET POD BY ID
 export const getPodById = async (req: Request, res: Response) => {
   try {
+    const podId = req.params.id;
+
+    if (typeof podId !== "string") {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid pod ID",
+      });
+    }
+
     const pod = await prisma.pod.findUnique({
-      where: { id: req.params.id },
+      where: { id: podId },
       include: {
         lead: true,
         members: {
@@ -170,7 +179,7 @@ export const updatePod = async (req: Request, res: Response) => {
     }
 
     const pod = await prisma.pod.update({
-      where: { id: req.params.id },
+      where: { id: req.params.id as string },
       data: {
         ...podData,
         ...(leadEmployeeId !== undefined ? { leadEmployeeId } : {}),
