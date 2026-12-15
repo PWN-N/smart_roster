@@ -413,3 +413,48 @@ model EmployeePreference {
   @@index([processId])
   @@index([date])
 }
+
+
+enum SchedulingRuleScope {
+  COMPANY
+  POD
+  BRAND
+  PROCESS
+}
+
+model SchedulingRule {
+  id       String             @id @default(cuid())
+  name     String
+  scope    SchedulingRuleScope
+
+  podId    String?
+  pod      Pod?               @relation(fields: [podId], references: [id], onDelete: Cascade)
+
+  brandId  String?
+  brand    Brand?             @relation(fields: [brandId], references: [id], onDelete: Cascade)
+
+  processId String?
+  process   Process?          @relation(fields: [processId], references: [id], onDelete: Cascade)
+
+  // Workload constraints
+  maxConsecutiveWorkDays Int?
+  maxAssignmentsPerWeek  Int?
+  maxAssignmentsPerDay   Int?
+  minDaysOffPerWeek       Int?
+
+  // Preference handling
+  respectPreferences       Boolean @default(true)
+  allowPreferenceOverrides Boolean @default(true)
+
+  isActive    Boolean   @default(true)
+  effectiveFrom DateTime? @db.Date
+  effectiveTo   DateTime? @db.Date
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([scope, isActive])
+  @@index([podId])
+  @@index([brandId])
+  @@index([processId])
+}
