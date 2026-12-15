@@ -42,6 +42,7 @@ function RosterListPage() {
 function RosterDetailPage({ rosterId }: { rosterId: string }) {
   const navigate = useNavigate();
   const [roster, setRoster] = useState<RosterDetail | null>(null);
+  const [calendarData, setCalendarData] = useState<Awaited<ReturnType<typeof rosterApi.calendar>>["data"]>([]);
   const [conflicts, setConflicts] = useState<RosterConflict[]>([]);
   const [assignments, setAssignments] = useState<(Option & { employeeId: string; brandId: string; processId: string })[]>([]);
   const [loading, setLoading] = useState(true);
@@ -56,10 +57,10 @@ function RosterDetailPage({ rosterId }: { rosterId: string }) {
   const [viewId, setViewId] = useState("");
   const [viewOptions, setViewOptions] = useState<Option[]>([]);
   const [viewData, setViewData] = useState<unknown>(null);
-  const load = useCallback(async () => { setLoading(true); setError(""); try { const [r, c] = await Promise.all([rosterApi.get(rosterId), rosterApi.conflicts(rosterId)]); setRoster(r.data); setConflicts(c.data); } catch (e) { setError(apiError(e)); } finally { setLoading(false); } }, [rosterId]);
+  const load = useCallback(async () => { setLoading(true); setError(""); try { const [r, c, calendar] = await Promise.all([rosterApi.get(rosterId), rosterApi.conflicts(rosterId), rosterApi.calendar(rosterId)]); setRoster(r.data); setConflicts(c.data); setCalendarData(calendar.data); } catch (e) { setError(apiError(e)); } finally { setLoading(false); } }, [rosterId]);
   useEffect(() => { void load(); void getData<(Option & { employeeId: string; brandId: string; processId: string })[]>("/assignments").then((r) => setAssignments(r.data)).catch(() => undefined); }, [load]);
   useEffect(() => { const directories: Record<string, string> = { employee: "/employees", pod: "/pods", brand: "/brands", process: "/processes" }; void getData<Option[]>(directories[viewType] ?? "/employees").then((r) => setViewOptions(r.data)).catch((e) => setError(apiError(e))); }, [viewType]);
-  const entriesByDay = useMemo(() => { const result = new Map<string, RosterEntry[]>(); for (const entry of roster?.entries ?? []) { if (entry.status !== "SCHEDULED") continue; const key = entry.date.slice(0, 10); result.set(key, [...(result.get(key) ?? []), entry]); } return result; }, [roster]);
+  const entriesByDay = useMemo(() => { const result = new Map<string, RosterEntry[]>(); for (const date of calendarData) { const key = date.date.slice(0, 10); const rows = date.entries.map((item) => roster?.entries.find((entry) => entry.assignmentId === item.assignmentId && entry.date.slice(0, 10) === key)).filter((entry): entry is RosterEntry => Boolean(entry)); result.set(key, rows); } return result; }, [calendarData, roster]);
   const monthDays = useMemo(() => roster ? Array.from({ length: new Date(roster.year, roster.month, 0).getDate() }, (_, i) => new Date(roster.year, roster.month - 1, i + 1)) : [], [roster]);
   const runAction = async (action: () => Promise<unknown>, success: string, confirm?: string) => { if (confirm && !window.confirm(confirm)) return; setWorking(true); setError(""); try { await action(); setNotice(success); await load(); } catch (e) { setError(apiError(e)); } finally { setWorking(false); } };
   const detect = async () => { setWorking(true); setError(""); try { const response = await rosterApi.detect(rosterId); setConflicts(response.data); setNotice("Conflict detection completed"); } catch (e) { setError(apiError(e)); } finally { setWorking(false); } };
