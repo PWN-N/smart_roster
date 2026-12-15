@@ -33,6 +33,7 @@ WORKDIR /app/server
 
 COPY server/package.json server/package-lock.json ./
 RUN npm ci --omit=dev \
+    && npm install --no-save --omit=dev prisma@^7.10.1 tsx@^4.23.16 \
     && npm cache clean --force
 
 COPY --from=build --chown=node:node /app/server/dist ./dist
