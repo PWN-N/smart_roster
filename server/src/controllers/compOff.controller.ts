@@ -115,7 +115,7 @@ export const getCompOffById = async (
 ) => {
   try {
     const compOff = await prisma.compOff.findUnique({
-      where: { id: req.params.id },
+      where: { id: String(req.params.id) },
       include: { employee: true },
     });
 
@@ -160,7 +160,7 @@ export const updateCompOffStatus = async (
 
     const result = await prisma.$transaction(async (tx) => {
       const existing = await tx.compOff.findUnique({
-        where: { id: req.params.id },
+        where: { id: String(req.params.id) },
       });
 
       if (!existing) {
@@ -189,7 +189,7 @@ export const updateCompOffStatus = async (
       }
 
       return tx.compOff.update({
-        where: { id: req.params.id },
+        where: { id: String(req.params.id) },
         data: {
           status: data.status,
           usedDate:

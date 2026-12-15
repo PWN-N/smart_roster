@@ -6,7 +6,7 @@ import {
   getWeeklyOffs,
   updateWeeklyOff,
   deleteWeeklyOff,
-} from "../controllers/weeklyOff.controller";
+} from "../controllers/weeklyOff.controller.js";
 
 const router = Router();
 

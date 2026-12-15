@@ -104,7 +104,7 @@ export const getLeaves = async (req: Request, res: Response) => {
 export const getLeaveById = async (req: Request, res: Response) => {
   try {
     const leave = await prisma.leave.findUnique({
-      where: { id: req.params.id },
+      where: { id: String(req.params.id) },
       include: { employee: true },
     });
 
@@ -146,7 +146,7 @@ export const updateLeaveStatus = async (
 
   try {
     const existing = await prisma.leave.findUnique({
-      where: { id: req.params.id },
+      where: { id: String(req.params.id) },
     });
 
     if (!existing) {
@@ -164,7 +164,7 @@ export const updateLeaveStatus = async (
     }
 
     const leave = await prisma.leave.update({
-      where: { id: req.params.id },
+      where: { id: String(req.params.id) },
       data: { status: validation.data.status },
       include: { employee: true },
     });

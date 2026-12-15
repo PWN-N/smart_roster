@@ -121,7 +121,7 @@ export const updateWeeklyOff = async (
 
   try {
     const existing = await prisma.weeklyOff.findUnique({
-      where: { id: req.params.id },
+      where: { id: String(req.params.id) },
     });
 
     if (!existing) {
@@ -152,7 +152,7 @@ export const updateWeeklyOff = async (
     }
 
     const weeklyOff = await prisma.weeklyOff.update({
-      where: { id: req.params.id },
+      where: { id: String(req.params.id) },
       data: {
         ...(data.weekday !== undefined
           ? { weekday: data.weekday }
@@ -185,7 +185,7 @@ export const deleteWeeklyOff = async (
 ) => {
   try {
     await prisma.weeklyOff.delete({
-      where: { id: req.params.id },
+      where: { id: String(req.params.id) },
     });
 
     return res.status(200).json({
