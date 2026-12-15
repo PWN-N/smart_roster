@@ -72,3 +72,9 @@
   width: 100%;
   gap: 20px;
 }
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
