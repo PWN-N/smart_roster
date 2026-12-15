@@ -21,6 +21,10 @@ RUN npx prisma generate \
 
 FROM node:22-bookworm-slim AS runtime
 
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends openssl \
+    && rm -rf /var/lib/apt/lists/*
+
 ENV NODE_ENV=production \
     PORT=5000 \
     PYTHON_EXECUTABLE=/opt/scheduler-venv/bin/python
