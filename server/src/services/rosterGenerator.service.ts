@@ -160,6 +160,9 @@ export async function generateMonthlyRoster(
     }),
   ]);
 
+  const previousMonth = month === 1 ? { year: year - 1, month: 12 } : { year, month: month - 1 };
+  const nextMonth = month === 12 ? { year: year + 1, month: 1 } : { year, month: month + 1 };
+  const contextRosters = await prisma.roster.findMany({ where: { status: "PUBLISHED", OR: [previousMonth, nextMonth] }, select: { year: true, month: true } });
   const payload = {
     year,
     month,
@@ -177,13 +180,14 @@ export async function generateMonthlyRoster(
         roster: {
           status: "PUBLISHED",
           OR: [
-            { year: year - (month === 1 ? 1 : 0), month: month === 1 ? 12 : month - 1 },
-            { year: year + (month === 12 ? 1 : 0), month: month === 12 ? 1 : month + 1 },
+            previousMonth,
+            nextMonth,
           ],
         },
       },
       select: { assignmentId: true, date: true, assignment: { select: { employeeId: true } } },
     }),
+    context_months: contextRosters.map((roster) => `${roster.year}-${String(roster.month).padStart(2, "0")}`),
   };
 
   return runPythonScheduler(payload);

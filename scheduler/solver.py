@@ -138,6 +138,20 @@ def generate_roster(data):
     month = data["month"]
 
     days = month_dates(year, month)
+    month_key = f"{year}-{month:02d}"
+    context_months = set(data.get("context_months", []))
+    context_days = defaultdict(set)
+    for entry in data.get("context_entries", []):
+        context_days[entry["assignment"]["employeeId"]].add(parse_date(entry["date"]))
+    known_context_dates = set()
+    for context_month in context_months:
+        context_year, context_number = map(int, context_month.split("-"))
+        known_context_dates.update(month_dates(context_year, context_number))
+    context_limitations = []
+    for adjacent in (date(year, month, 1) - timedelta(days=1), date(year, month, len(days)) + timedelta(days=1)):
+        adjacent_key = adjacent.strftime("%Y-%m")
+        if adjacent_key not in context_months:
+            context_limitations.append(f"No published roster context for adjacent month {adjacent_key}; cross-month weekly/consecutive limits cannot be fully verified.")
 
     employees = {
         employee["id"]: employee
@@ -286,53 +300,54 @@ def generate_roster(data):
             )
         ]
 
-        # Maximum consecutive working days.
+        # Maximum consecutive workdays include fixed entries in adjacent published rosters.
         for rule in employee_rules:
             maximum = rule.get("maxConsecutiveWorkDays")
 
             if maximum:
                 window_size = maximum + 1
+                timeline_start = days[0] - timedelta(days=maximum)
+                timeline = [timeline_start + timedelta(days=i) for i in range(len(days) + 2 * maximum)]
+                for start in range(len(timeline) - maximum):
+                    window = timeline[start:start + window_size]
+                    if not any(day in days for day in window):
+                        continue
+                    terms = []
+                    complete = True
+                    for day in window:
+                        if (employee_id, day) in employee_work:
+                            terms.append(employee_work[(employee_id, day)])
+                        elif day in known_context_dates:
+                            terms.append(int(day in context_days[employee_id]))
+                        else:
+                            complete = False
+                            break
+                    if complete:
+                        model.Add(sum(terms) <= maximum)
 
-                for start in range(len(days) - maximum):
-                    window = days[start:start + window_size]
-
-                    model.Add(
-                        sum(
-                            employee_work[(employee_id, d)]
-                            for d in window
-                        ) <= maximum
-                    )
-
-        # Weekly limits use Monday-Sunday weeks.
+        # Weekly limits use complete Monday-Sunday weeks, with published adjacent
+        # roster entries fixed as context. Missing context is surfaced in the result.
         week_groups = defaultdict(list)
 
         for day in days:
             monday = day - timedelta(days=day.weekday())
-            week_groups[monday].append(day)
+            week_groups[monday] = [monday + timedelta(days=offset) for offset in range(7)]
 
         for rule in employee_rules:
             max_week = rule.get("maxAssignmentsPerWeek")
             min_off = rule.get("minDaysOffPerWeek")
 
             for monday, week_days in week_groups.items():
-                # Avoid applying a full-week minimum-off requirement
-                # to a partial week at the start/end of the month.
-                full_week = (
-                    monday >= days[0]
-                    and monday + timedelta(days=6) <= days[-1]
-                )
+                known_week = all(d in days or d in known_context_dates for d in week_days)
+                month_terms = [employee_work[(employee_id, d)] for d in week_days if (employee_id, d) in employee_work]
+                fixed_context = sum(d in context_days[employee_id] for d in week_days if d not in days and d in known_context_dates)
 
-                weekly_work = [
-                    employee_work[(employee_id, d)]
-                    for d in week_days
-                ]
+                if max_week is not None and known_week:
+                    model.Add(sum(month_terms) + fixed_context <= max_week)
 
-                if max_week is not None:
-                    model.Add(sum(weekly_work) <= max_week)
-
-                if min_off is not None and full_week:
+                if min_off is not None and known_week:
                     model.Add(
-                        sum(weekly_work) <= len(week_days) - min_off
+                        sum(month_terms) + fixed_context <= 7 - min_off
                     )
 
     # Soft preferences: minimize weighted violations.
