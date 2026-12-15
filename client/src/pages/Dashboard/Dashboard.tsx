@@ -104,19 +104,23 @@ function Dashboard() {
           }
         } else next.currentRoster = null;
 
-        const currentRosterId = currentRosterSummary?.id;
-        const summaries = [...latestByMonth.values()].filter((roster) => roster.id !== currentRosterId);
-        const conflictResults: PromiseSettledResult<{ data: DashboardConflict[] }>[] = [];
-        for (let offset = 0; offset < summaries.length; offset += 8) {
-          const batch = await Promise.allSettled(summaries.slice(offset, offset + 8).map((roster) => rosterApi.conflicts(roster.id)));
-          conflictResults.push(...batch);
-        }
-        const failedConflict = conflictResults.find((result) => result.status === "rejected");
-        if (failedConflict?.status === "rejected") next.errors.conflicts = apiError(failedConflict.reason);
-        else {
-          const historicalConflicts = conflictResults.flatMap((result) => result.status === "fulfilled" ? result.value.data : []);
-          const currentConflicts = (next.currentRoster?.conflicts ?? []) as DashboardConflict[];
-          next.conflicts = [...currentConflicts, ...historicalConflicts];
+        if (next.errors.currentRoster) {
+          next.errors.conflicts = next.errors.currentRoster;
+        } else {
+          const currentRosterId = currentRosterSummary?.id;
+          const summaries = [...latestByMonth.values()].filter((roster) => roster.id !== currentRosterId);
+          const conflictResults: PromiseSettledResult<{ data: DashboardConflict[] }>[] = [];
+          for (let offset = 0; offset < summaries.length; offset += 8) {
+            const batch = await Promise.allSettled(summaries.slice(offset, offset + 8).map((roster) => rosterApi.conflicts(roster.id)));
+            conflictResults.push(...batch);
+          }
+          const failedConflict = conflictResults.find((result) => result.status === "rejected");
+          if (failedConflict?.status === "rejected") next.errors.conflicts = apiError(failedConflict.reason);
+          else {
+            const historicalConflicts = conflictResults.flatMap((result) => result.status === "fulfilled" ? result.value.data : []);
+            const currentConflicts = (next.currentRoster?.conflicts ?? []) as DashboardConflict[];
+            next.conflicts = [...currentConflicts, ...historicalConflicts];
+          }
         }
       } catch (error) {
         next.errors.rosters = apiError(error);
@@ -150,8 +154,6 @@ function Dashboard() {
   const currentRoster = data.currentRoster;
   const scheduledEntryCount = currentRoster?.entries.filter((entry) => entry.status === "SCHEDULED").length;
   const unresolvedCurrentConflicts = currentRoster?.conflicts.filter((conflict) => !conflict.isResolved).length;
-  const rosterErrors = [data.errors.rosters, data.errors.currentRoster].filter(Boolean);
-
   return <div className="dashboard">
     <div className="dashboard-welcome"><div><h2>Workforce overview</h2><p>Live operational data for {monthLabel}.</p></div><div className="dashboard-controls"><span>{refreshedAt ? `Updated ${refreshedAt.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}` : ""}</span><button className="dashboard-date" onClick={() => void refresh()} disabled={loading}><RefreshCw size={15} className={loading ? "spin" : ""}/> Refresh</button></div></div>
 
@@ -169,7 +171,7 @@ function Dashboard() {
 
     <section className="dashboard-grid">
       <article className="dashboard-panel roster-panel"><div className="panel-header"><div><h3>Roster Overview</h3><p>{monthLabel}</p></div>{currentRoster && <Link className="icon-action" to={`/roster/${currentRoster.id}`} aria-label="View current roster"><ArrowUpRight size={18}/></Link>}</div>
-        {loading && !data.rosters ? <div className="panel-skeleton"><i/><i/><i/></div> : data.errors.rosters ? <div className="dashboard-empty">Roster data could not be loaded.</div> : !currentRoster ? <div className="dashboard-empty">No roster exists for this month yet.<Link to="/roster">Open roster management <ArrowRight size={14}/></Link></div> : <>
+        {loading && !data.rosters ? <div className="panel-skeleton"><i/><i/><i/></div> : data.errors.rosters || data.errors.currentRoster ? <div className="dashboard-empty">Roster data could not be loaded.</div> : !currentRoster ? <div className="dashboard-empty">No roster exists for this month yet.<Link to="/roster">Open roster management <ArrowRight size={14}/></Link></div> : <>
           <div className="roster-summary"><div><span className="summary-label">Roster status</span><h2>{currentRoster.status}</h2></div><span className={`status-pill status-${currentRoster.status.toLowerCase()}`}>Version {currentRoster.version}</span></div>
           <div className="roster-metrics"><div><strong>{scheduledEntryCount ?? "—"}</strong><span>Scheduled entries</span></div><div><strong>{unresolvedCurrentConflicts ?? "—"}</strong><span>Unresolved conflicts</span></div><div><strong>{data.rosters?.filter((roster) => roster.status === "PUBLISHED").length ?? 0}</strong><span>Published rosters</span></div></div>
           <Link className="text-action" to={`/roster/${currentRoster.id}`}>View roster details <ArrowRight size={15}/></Link>
