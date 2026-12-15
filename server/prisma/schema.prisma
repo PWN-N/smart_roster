@@ -1,0 +1,72 @@
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "mysql"
+}
+
+enum EmployeeStatus {
+  ACTIVE
+  INACTIVE
+}
+
+model Employee {
+  id           String         @id @default(cuid())
+  employeeCode String         @unique
+  firstName    String
+  lastName     String
+  email        String         @unique
+  phone        String?
+  status       EmployeeStatus @default(ACTIVE)
+
+  podId        String?
+  pod          Pod?           @relation("PodMembers", fields: [podId], references: [id], onDelete: SetNull)
+  ledPods      Pod[]          @relation("PodLead")
+
+  createdAt    DateTime       @default(now())
+  updatedAt    DateTime       @updatedAt
+
+  @@index([podId])
+  @@index([status])
+}
+
+model Brand {
+  id          String   @id @default(cuid())
+  name        String
+  code        String   @unique
+  description String?
+  isActive    Boolean  @default(true)
+
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Process {
+  id          String   @id @default(cuid())
+  name        String
+  code        String   @unique
+  description String?
+  isActive    Boolean  @default(true)
+
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Pod {
+  id             String     @id @default(cuid())
+  name           String     @unique
+  description    String?
+
+  leadEmployeeId String?
+  lead           Employee?  @relation("PodLead", fields: [leadEmployeeId], references: [id], onDelete: SetNull)
+
+  members        Employee[] @relation("PodMembers")
+
+  createdAt      DateTime   @default(now())
+  updatedAt      DateTime   @updatedAt
+
+  @@index([leadEmployeeId])
+}
