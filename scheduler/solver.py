@@ -163,12 +163,15 @@ def generate_roster(data):
         assignment for assignment in data["assignments"]
         if assignment["isActive"]
         and assignment["employeeId"] in employees
+        and assignment.get("brand", {}).get("isActive", True)
+        and assignment.get("process", {}).get("isActive", True)
     ]
 
     if not assignments:
         return {
             "status": "INFEASIBLE",
             "entries": [],
+            "limitations": context_limitations,
             "conflicts": [{
                 "code": "NO_ACTIVE_ASSIGNMENTS",
                 "message": "No active employee assignments are available.",
@@ -489,4 +492,5 @@ def generate_roster(data):
         "conflicts": [],
         "objectiveValue": solver.ObjectiveValue(),
         "message": "Roster generated successfully.",
+        "limitations": context_limitations,
     }

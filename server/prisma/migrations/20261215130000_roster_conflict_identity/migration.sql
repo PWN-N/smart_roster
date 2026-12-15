@@ -1,5 +1,5 @@
-ALTER TABLE [RosterConflict]
-  ADD [identityKey] NVARCHAR(191) NULL;
+ALTER TABLE `RosterConflict`
+  ADD COLUMN `identityKey` VARCHAR(191) NULL;
 
-CREATE UNIQUE INDEX [RosterConflict_rosterId_identityKey_key]
-  ON [RosterConflict] ([rosterId], [identityKey]);
+CREATE UNIQUE INDEX `RosterConflict_rosterId_identityKey_key`
+  ON `RosterConflict` (`rosterId`, `identityKey`);

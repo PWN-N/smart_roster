@@ -4,7 +4,7 @@ import type { Prisma } from "../generated/prisma/client.js";
 const weekday = (date: Date) => date.toLocaleDateString("en-US", { weekday: "long", timeZone: "UTC" }).toUpperCase();
 const dayKey = (date: Date) => date.toISOString().slice(0, 10);
 type Finding = { employeeId?: string; assignmentId?: string; brandId?: string; processId?: string; date?: Date; code: string; severity?: "INFO" | "WARNING" | "ERROR"; message: string };
-const conflictKey = (c: Finding) => [c.code, c.date ? dayKey(c.date) : "", c.employeeId ?? "", c.assignmentId ?? "", c.brandId ?? "", c.processId ?? ""].join("|");
+const conflictKey = (c: Pick<Finding, "code" | "date" | "employeeId" | "assignmentId" | "brandId" | "processId">) => [c.code, c.date ? dayKey(c.date) : "", c.employeeId ?? "", c.assignmentId ?? "", c.brandId ?? "", c.processId ?? ""].join("|");
 
 /** Reconciles current findings with stored conflicts, resolving stale records instead of deleting history. */
 export async function detectRosterConflicts(rosterId: string, options: { client?: Prisma.TransactionClient; persist?: boolean } = {}) {
@@ -17,6 +17,8 @@ export async function detectRosterConflicts(rosterId: string, options: { client?
 
   const start = new Date(Date.UTC(roster.year, roster.month - 1, 1));
   const end = new Date(Date.UTC(roster.year, roster.month, 0));
+  const previousMonth = roster.month === 1 ? { year: roster.year - 1, month: 12 } : { year: roster.year, month: roster.month - 1 };
+  const nextMonth = roster.month === 12 ? { year: roster.year + 1, month: 1 } : { year: roster.year, month: roster.month + 1 };
   const [leaves, weeklyOffs, calendars, rules, compOffs, existing, eligibleAssignments] = await Promise.all([
     db.leave.findMany({ where: { status: "APPROVED", startDate: { lte: end }, endDate: { gte: start } } }),
     db.weeklyOff.findMany({ where: { effectiveFrom: { lte: end }, OR: [{ effectiveTo: null }, { effectiveTo: { gte: start } }] } }),
@@ -26,8 +28,15 @@ export async function detectRosterConflicts(rosterId: string, options: { client?
     db.rosterConflict.findMany({ where: { rosterId } }),
     db.employeeAssignment.findMany({ where: { isActive: true, employee: { status: "ACTIVE" }, brand: { isActive: true }, process: { isActive: true } }, select: { employeeId: true, brandId: true, processId: true } }),
   ]);
+  const adjacentRosters = await db.roster.findMany({ where: { status: "PUBLISHED", OR: [previousMonth, nextMonth] }, include: { entries: { where: { status: "SCHEDULED" }, include: { assignment: { select: { employeeId: true } } } } } });
+  const contextDays = new Set(adjacentRosters.flatMap((r) => r.entries.map((e) => `${e.assignment.employeeId}|${dayKey(e.date)}`)));
+  const contextCoveredMonths = new Set(adjacentRosters.map((r) => `${r.year}-${String(r.month).padStart(2, "0")}`));
   const findings: Finding[] = [];
   const add = (f: Finding) => findings.push(f);
+  for (const adjacent of [previousMonth, nextMonth]) {
+    const monthKey = `${adjacent.year}-${String(adjacent.month).padStart(2, "0")}`;
+    if (!contextCoveredMonths.has(monthKey)) add({ date: monthKey === `${previousMonth.year}-${String(previousMonth.month).padStart(2, "0")}` ? start : end, code: "ADJACENT_ROSTER_CONTEXT_MISSING", severity: "WARNING", message: `No published roster is available for adjacent month ${monthKey}; cross-month workload limits cannot be fully verified.` });
+  }
   const activeEntries = roster.entries.filter((e) => e.status === "SCHEDULED");
   const byEmployeeDate = new Map<string, typeof activeEntries>();
   const byPairDate = new Map<string, typeof activeEntries>();
@@ -58,6 +67,10 @@ export async function detectRosterConflicts(rosterId: string, options: { client?
     const usedCompOff = compOffs.find((c) => c.employeeId === employeeId && c.status === "USED" && c.usedDate && dayKey(c.usedDate) === keyDate);
     if (usedCompOff) add({ employeeId, assignmentId: assignment.id, date: entry.date, code: "COMPOFF_ALREADY_USED", message: "A used comp-off date is also scheduled as a working day." });
   }
+  for (const rosterContext of adjacentRosters) for (const entry of rosterContext.entries) {
+    const employeeId = entry.assignment.employeeId;
+    employeeDays.set(employeeId, (employeeDays.get(employeeId) ?? new Set()).add(dayKey(entry.date)));
+  }
   for (const [key, entries] of byEmployeeDate) if (entries.length > 1) for (const e of entries) add({ employeeId: e.assignment.employeeId, assignmentId: e.assignmentId, date: e.date, code: "DUPLICATE_EMPLOYEE_ASSIGNMENT", message: "Employee has multiple assignments on the same date." });
 
   for (const calendar of calendars) {
@@ -84,9 +97,10 @@ export async function detectRosterConflicts(rosterId: string, options: { client?
       const weekStart = new Date(entry.date); weekStart.setUTCDate(weekStart.getUTCDate() - ((weekStart.getUTCDay() + 6) % 7));
       const weekEnd = new Date(weekStart); weekEnd.setUTCDate(weekEnd.getUTCDate() + 6);
       const count = days.filter((d) => d >= dayKey(weekStart) && d <= dayKey(weekEnd)).length;
+      const fullWeekKnown = Array.from({ length: 7 }, (_, i) => { const d = new Date(weekStart); d.setUTCDate(d.getUTCDate() + i); return d; }).every((d) => (d >= start && d <= end) || contextCoveredMonths.has(`${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, "0")}`));
       if (rule.maxAssignmentsPerDay && (byEmployeeDate.get(`${employee.id}|${dayKey(entry.date)}`)?.length ?? 0) > rule.maxAssignmentsPerDay) add({ employeeId: employee.id, assignmentId: entry.assignmentId, date: entry.date, code: "MAX_DAILY_ASSIGNMENTS_EXCEEDED", message: "Maximum daily assignments exceeded." });
-      if (rule.maxAssignmentsPerWeek && count > rule.maxAssignmentsPerWeek) add({ employeeId: employee.id, assignmentId: entry.assignmentId, date: entry.date, code: "MAX_WEEKLY_ASSIGNMENTS_EXCEEDED", message: "Maximum weekly assignments exceeded." });
-      if (rule.minDaysOffPerWeek && count > 7 - rule.minDaysOffPerWeek) add({ employeeId: employee.id, assignmentId: entry.assignmentId, date: entry.date, code: "MINIMUM_DAYS_OFF_VIOLATED", message: "Minimum days off per week violated." });
+      if (fullWeekKnown && rule.maxAssignmentsPerWeek && count > rule.maxAssignmentsPerWeek) add({ employeeId: employee.id, assignmentId: entry.assignmentId, date: entry.date, code: "MAX_WEEKLY_ASSIGNMENTS_EXCEEDED", message: "Maximum weekly assignments exceeded." });
+      if (fullWeekKnown && rule.minDaysOffPerWeek && count > 7 - rule.minDaysOffPerWeek) add({ employeeId: employee.id, assignmentId: entry.assignmentId, date: entry.date, code: "MINIMUM_DAYS_OFF_VIOLATED", message: "Minimum days off per week violated." });
     }
   }
 
