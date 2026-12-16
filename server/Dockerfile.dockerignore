@@ -1,0 +1,21 @@
+# This Dockerfile uses the repository root as context. Whitelist only backend
+# source and the scheduler so frontend assets, documentation, and local files
+# never enter the backend build context.
+**
+!server
+!server/**
+!scheduler
+!scheduler/**
+
+server/.env*
+server/node_modules/
+server/dist/
+server/src/generated/
+server/src/**/*.test.ts
+server/prisma/seed.ts
+server/skills-lock.json
+scheduler/.venv/
+scheduler/venv/
+scheduler/env/
+scheduler/__pycache__/
+scheduler/**/*.pyc
