@@ -789,8 +789,6 @@ Contributions and suggestions are welcome.
 
 This project was developed as part of the DataStraw Technologies internship assessment.
 
-Add a `LICENSE` file if you intend to distribute the project under an open-source license.
-
 ---
 
 <p align="center">
