@@ -1,5 +1,5 @@
 
-import { useLocation } from "react-router-dom";
+import { Navigate, useLocation, useNavigate } from "react-router-dom";
 import { Home, ChevronRight } from "lucide-react";
 
 import Sidebar from "./components/layout/Sidebar";
@@ -9,6 +9,10 @@ import UserProfile from "./components/layout/UserProfile";
 import Dashboard from "./pages/Dashboard/Dashboard";
 import ResourcePage from "./pages/ResourcePage";
 import RosterPage from "./pages/RosterPage";
+import AuthPage from "./pages/auth/AuthPage";
+import { useAuth } from "./auth/AuthContext";
+import { useEffect, useState } from "react";
+import { getData, apiError, http } from "./api/http";
 
 import "./App.css";
 
@@ -88,6 +92,12 @@ const pageInfo: Record<string, PageInfo> = {
 
 function App() {
   const location = useLocation();
+  const navigate = useNavigate();
+  const { user, loading, logout } = useAuth();
+  if (loading) return <div className="auth-loading">Checking your session…</div>;
+  if (location.pathname === "/login" || location.pathname === "/register") return <AuthPage register={location.pathname === "/register"} />;
+  if (!user) return <Navigate to="/login" replace state={{ from: location.pathname }} />;
+  if (user.role !== "ADMIN") return <PersonalHome user={user} onLogout={async () => { await logout(); navigate("/login", { replace: true }); }} />;
 
   const matchedPath = location.pathname.startsWith("/roster/") ? "/roster" : location.pathname;
   const currentPage: PageInfo = pageInfo[matchedPath] ?? {
@@ -136,7 +146,7 @@ function App() {
             <div className="header-actions">
               <SearchBar />
               <Notifications />
-              <UserProfile />
+              <UserProfile name={user.name} email={user.email} role="Administrator" onLogout={async () => { await logout(); navigate("/login", { replace: true }); }} />
             </div>
 
           </div>
@@ -152,6 +162,16 @@ function App() {
       </main>
     </div>
   );
+}
+
+function PersonalHome({ user, onLogout }: { user: { name: string; email: string }; onLogout: () => void }) {
+  const [schedule, setSchedule] = useState<{ entries: { id: string; date: string; assignment: { brand: { name: string }; process: { name: string } } }[]; leaves: { id: string; leaveType: string; status: string; startDate: string; endDate: string }[] } | null>(null);
+  const [error, setError] = useState("");
+  const [startDate, setStartDate] = useState(""); const [endDate, setEndDate] = useState(""); const [leaveType, setLeaveType] = useState("CASUAL");
+  const load = async () => { try { const result = await getData<typeof schedule>("/my/schedule"); setSchedule(result.data); } catch (e) { setError(apiError(e)); } };
+  useEffect(() => { void load(); }, []);
+  async function requestLeave(event: React.FormEvent) { event.preventDefault(); setError(""); try { await http.post("/my/leaves", { leaveType, startDate, endDate }); setStartDate(""); setEndDate(""); await load(); } catch (e) { setError(apiError(e)); } }
+  return <main className="auth-screen"><section className="auth-card" style={{ width: "min(100%, 760px)" }}><div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}><div><h1>Hello, {user.name}</h1><p>{user.email} · Personal schedule</p></div><button className="auth-submit" style={{ padding: "10px 16px" }} onClick={onLogout}>Sign out</button></div>{error && <div className="auth-error">{error}</div>}{schedule ? <><h2>Published shifts</h2>{schedule.entries.length ? schedule.entries.map(e => <p key={e.id}>{e.date.slice(0,10)} · {e.assignment.brand.name} / {e.assignment.process.name}</p>) : <p>No published shifts yet.</p>}<h2>Leave requests</h2>{schedule.leaves.map(l => <p key={l.id}>{l.leaveType} · {l.startDate.slice(0,10)} to {l.endDate.slice(0,10)} · {l.status}</p>)}<form onSubmit={requestLeave} className="auth-form"><h3>Request time off</h3><label>Type<select value={leaveType} onChange={e => setLeaveType(e.target.value)}>{["CASUAL","SICK","EARNED","UNPAID","OTHER"].map(x => <option key={x}>{x}</option>)}</select></label><label>Start date<input type="date" value={startDate} onChange={e => setStartDate(e.target.value)} required /></label><label>End date<input type="date" value={endDate} onChange={e => setEndDate(e.target.value)} required /></label><button className="auth-submit">Submit request</button></form></> : !error && <p>Loading your schedule…</p>}</section></main>;
 }
 
 export default App;

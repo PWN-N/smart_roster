@@ -12,6 +12,26 @@ enum EmployeeStatus {
   INACTIVE
 }
 
+enum UserRole {
+  ADMIN
+  USER
+}
+
+model User {
+  id           String   @id @default(cuid())
+  name         String   @db.VarChar(120)
+  email        String   @unique @db.VarChar(254)
+  passwordHash String   @db.VarChar(255)
+  role         UserRole @default(USER)
+  isActive     Boolean  @default(true)
+  employeeId   String?  @unique
+  employee     Employee? @relation(fields: [employeeId], references: [id], onDelete: SetNull)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@index([role, isActive])
+}
+
 model Employee {
   id           String         @id @default(cuid())
   employeeCode String         @unique
@@ -30,6 +50,7 @@ model Employee {
   weeklyOffs  WeeklyOff[]
   compOffs    CompOff[]
   preferences EmployeePreference[]
+  user        User?
 
   rosterConflicts RosterConflict[] @relation("EmployeeRosterConflicts")
 
