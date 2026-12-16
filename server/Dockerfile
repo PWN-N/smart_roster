@@ -21,6 +21,10 @@ RUN python3 -m venv /opt/scheduler-venv \
 
 FROM node:22-bookworm-slim AS build
 
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends openssl \
+    && rm -rf /var/lib/apt/lists/*
+
 WORKDIR /app/server
 
 COPY server/package.json server/package-lock.json ./
