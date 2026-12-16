@@ -12,7 +12,7 @@ The Docker Compose services do not publish the MySQL or backend ports. Put the H
 
 ## Local development
 
-Start MySQL with `docker compose up -d mysql`, configure `server/.env` with a local `DATABASE_URL`, `JWT_SECRET` (32 or more characters), `FRONTEND_URL=http://localhost:5173`, `NODE_ENV=development`, then from `server/` run `npx prisma migrate deploy`, `npx prisma generate`, and `npm run dev`. From `client/`, run `npm run dev`; set `VITE_API_URL=http://localhost:5000/api` in `client/.env.local` if the Vite dev server should call Express directly. Create an admin with `npm run create-admin` after exporting `ADMIN_BOOTSTRAP_EMAIL` and `ADMIN_BOOTSTRAP_PASSWORD` in that shell.
+Start MySQL with `docker compose up -d mysql`, configure `server/.env` with a local `DATABASE_URL`, `JWT_SECRET` (32 or more characters), `FRONTEND_URL=http://localhost:5173`, `NODE_ENV=development`, then from `server/` run `npx prisma migrate deploy`, `npx prisma generate`, `npm run build`, and `npm run dev`. From `client/`, run `npm run dev`; set `VITE_API_URL=http://localhost:5000/api` in `client/.env.local` if the Vite dev server should call Express directly. Create an admin with `npm run create-admin` after exporting `ADMIN_BOOTSTRAP_EMAIL` and `ADMIN_BOOTSTRAP_PASSWORD` in that shell.
 
 ## API
 
