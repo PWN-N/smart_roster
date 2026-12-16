@@ -1,6 +1,6 @@
+import "dotenv/config";
 import express from "express";
 import cors from "cors";
-import dotenv from "dotenv";
 import healthRoutes from "./routes/health.routes.js";
 import employeeRoutes from "./routes/employee.routes.js";
 import brandRoutes from "./routes/brand.routes.js";
@@ -15,11 +15,9 @@ import schedulingRuleRoutes from "./routes/schedulingRule.routes.js";
 import employeePreferenceRoutes from "./routes/employeePreference.controller.js";
 import rosterRoutes from "./routes/roster.routes.js";
 import authRoutes from "./routes/auth.routes.js";
-import { authenticate, requireRole } from "./middleware/auth.js";
+import { assertAuthConfiguration, authenticate, requireRole } from "./middleware/auth.js";
 import personalRoutes from "./routes/personal.routes.js";
 import userAdminRoutes from "./routes/userAdmin.routes.js";
-
-dotenv.config();
 
 const app = express();
 app.set("trust proxy", 1);
@@ -47,6 +45,8 @@ app.use("/api/comp-offs", ...adminOnly, compOffRoutes);
 app.use("/api/scheduling-rules", ...adminOnly, schedulingRuleRoutes);
 app.use("/api/employee-preferences", ...adminOnly, employeePreferenceRoutes);
 app.use("/api/rosters", ...adminOnly, rosterRoutes);
+
+assertAuthConfiguration();
 
 app.listen(PORT, "0.0.0.0", () => {
   console.log(`Smart Roster server running on port ${PORT}`);

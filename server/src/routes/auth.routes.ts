@@ -3,13 +3,37 @@ import bcrypt from "bcryptjs";
 import { rateLimit } from "express-rate-limit";
 import { z } from "zod";
 import { prisma } from "../config/prisma.js";
-import { authenticate, cookieName, cookieOptions, requireSameOrigin, signToken } from "../middleware/auth.js";
+import { authenticate, AuthConfigurationError, cookieName, cookieOptions, requireSameOrigin } from "../middleware/auth.js";
+import { loginWithCredentials, type LoginResult } from "../services/auth.service.js";
 
 const router = Router();
 const safeUser = (user: { id: string; name: string; email: string; role: "ADMIN" | "USER" }) => ({ id: user.id, name: user.name, email: user.email, role: user.role });
 const authLimiter = rateLimit({ windowMs: 15 * 60 * 1000, limit: 10, standardHeaders: true, legacyHeaders: false, message: { success: false, message: "Too many attempts. Please try again later." } });
 const emailSchema = z.string().trim().email().max(254).transform((value) => value.toLowerCase());
 const passwordSchema = z.string().min(8).max(128).regex(/[a-z]/, "Include a lowercase letter").regex(/[A-Z]/, "Include an uppercase letter").regex(/[0-9]/, "Include a number").regex(/[^A-Za-z0-9]/, "Include a symbol");
+
+export type LoginAuthenticator = (email: string, password: string) => Promise<LoginResult>;
+export function createLoginRouter(authenticateLogin: LoginAuthenticator = loginWithCredentials) {
+  const loginRouter = Router();
+  loginRouter.post("/login", authLimiter, requireSameOrigin, async (req, res) => {
+    const parsed = z.object({ email: emailSchema, password: z.string().min(1).max(128) }).safeParse(req.body);
+    if (!parsed.success) return res.status(400).json({ success: false, message: "Enter a valid email and password" });
+    try {
+      const result = await authenticateLogin(parsed.data.email, parsed.data.password);
+      if (!result) return res.status(401).json({ success: false, message: "Email or password is incorrect" });
+      res.cookie(cookieName, result.token, cookieOptions());
+      return res.json({ success: true, message: "Signed in successfully", data: safeUser(result.user) });
+    } catch (error) {
+      if (error instanceof AuthConfigurationError) {
+        console.error("Login unavailable: authentication configuration is invalid");
+        return res.status(503).json({ success: false, message: "Authentication is temporarily unavailable" });
+      }
+      console.error("Login failed: internal authentication error");
+      return res.status(500).json({ success: false, message: "Unable to sign in" });
+    }
+  });
+  return loginRouter;
+}
 
 router.post("/register", authLimiter, requireSameOrigin, async (req, res) => {
   const parsed = z.object({ name: z.string().trim().min(1).max(120), email: emailSchema, password: passwordSchema, confirmPassword: z.string() }).safeParse(req.body);
@@ -27,16 +51,7 @@ router.post("/register", authLimiter, requireSameOrigin, async (req, res) => {
   }
 });
 
-router.post("/login", authLimiter, requireSameOrigin, async (req, res) => {
-  const parsed = z.object({ email: emailSchema, password: z.string().min(1).max(128) }).safeParse(req.body);
-  if (!parsed.success) return res.status(400).json({ success: false, message: "Enter a valid email and password" });
-  try {
-    const user = await prisma.user.findUnique({ where: { email: parsed.data.email } });
-    if (!user || !user.isActive || !(await bcrypt.compare(parsed.data.password, user.passwordHash))) return res.status(401).json({ success: false, message: "Email or password is incorrect" });
-    res.cookie(cookieName, signToken(safeUser(user)), cookieOptions());
-    return res.json({ success: true, message: "Signed in successfully", data: safeUser(user) });
-  } catch { return res.status(500).json({ success: false, message: "Unable to sign in" }); }
-});
+router.use(createLoginRouter());
 
 router.post("/logout", requireSameOrigin, (_req, res) => res.clearCookie(cookieName, cookieOptions()).json({ success: true, message: "Signed out" }));
 router.get("/me", authenticate, (req, res) => res.json({ success: true, data: req.user }));

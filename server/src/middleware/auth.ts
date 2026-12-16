@@ -3,13 +3,19 @@ import jwt from "jsonwebtoken";
 import { prisma } from "../config/prisma.js";
 
 export type SafeUser = { id: string; name: string; email: string; role: "ADMIN" | "USER"; employeeId?: string | null };
+export class AuthConfigurationError extends Error {
+  constructor() { super("JWT_SECRET must contain at least 32 characters"); this.name = "AuthConfigurationError"; }
+}
 declare global { namespace Express { interface Request { user?: SafeUser } } }
 
 export const cookieName = process.env.AUTH_COOKIE_NAME || "smart_roster_session";
 export const cookieOptions = () => ({ httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: "lax" as const, path: "/", maxAge: 7 * 24 * 60 * 60 * 1000 });
+export function assertAuthConfiguration(secret = process.env.JWT_SECRET): asserts secret is string {
+  if (!secret || secret.length < 32) throw new AuthConfigurationError();
+}
 export function signToken(user: SafeUser) {
   const secret = process.env.JWT_SECRET;
-  if (!secret || secret.length < 32) throw new Error("JWT_SECRET must contain at least 32 characters");
+  assertAuthConfiguration(secret);
   return jwt.sign({ sub: user.id, role: user.role }, secret, { expiresIn: (process.env.JWT_EXPIRES_IN || "7d") as jwt.SignOptions["expiresIn"] });
 }
 function tokenFrom(req: Request) {
