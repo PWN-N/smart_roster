@@ -24,6 +24,7 @@ services:
       retries: 10
 
   server:
+    image: pwnnanaware/smart-roster-backend:${IMAGE_TAG:-latest}
     build:
       context: .
       dockerfile: server/Dockerfile
@@ -42,6 +43,7 @@ services:
     command: ["sh", "-c", "npx prisma migrate deploy && node dist/app.js"]
 
   client:
+    image: pwnnanaware/smart-roster-frontend:${IMAGE_TAG:-latest}
     build:
       context: .
       dockerfile: client/Dockerfile

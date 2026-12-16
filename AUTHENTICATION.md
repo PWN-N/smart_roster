@@ -29,6 +29,38 @@ All existing employee, organization, scheduling configuration, and roster APIs r
 
 Cookies use `SameSite=Lax`, `HttpOnly`, a seven-day default lifetime, and `Secure` when `NODE_ENV=production`. CORS is restricted to `FRONTEND_URL`; state-changing auth and personal routes validate the request origin where browsers provide it. Login and registration are rate limited.
 
+## Docker Hub build and EC2 deployment
+
+The Compose `client` and `server` services each have both an `image` and a `build` entry. Local development can build them from source; push and deployment use these image names:
+
+- `YOUR_DOCKERHUB_USERNAME/smart-roster-client:<tag>`
+- `YOUR_DOCKERHUB_USERNAME/smart-roster-server:<tag>`
+
+From the repository root, choose your Docker Hub username and release tag, then build and push:
+
+```sh
+export DOCKERHUB_USERNAME=your_actual_dockerhub_username
+export IMAGE_TAG=1.0.0
+docker login
+docker compose build client server
+docker compose push client server
+```
+
+For EC2, copy only `docker-compose.yml` (and the ignored production `.env` with the existing DB credentials, JWT secret, `DOCKERHUB_USERNAME`, `IMAGE_TAG`, `FRONTEND_URL`, and any desired `WEB_PORT`) to the deployment directory. No project source, Dockerfiles, or scheduler files are needed there. On the instance, authenticate with `docker login`, then pull and start the already-built application images:
+
+```sh
+export DOCKERHUB_USERNAME=your_actual_dockerhub_username
+export IMAGE_TAG=1.0.0
+docker compose pull client server
+docker compose up -d --no-build --pull never
+docker compose ps
+docker compose logs --tail=100 server client
+```
+
+The pull and push commands explicitly target only `client` and `server`; the MySQL image remains `mysql:8.4` and is never published. Keep the existing MySQL service environment, volume, and port settings when updating production Compose. The Compose server command runs `prisma migrate deploy` before Express starts. The server image contains the Prisma schema and migrations, generated client output, and the installed Python scheduler virtual environment. Client Nginx continues proxying `/api` to the Compose `server` service.
+
+To deploy a later release, repeat the build and push commands with a new `IMAGE_TAG`, update that tag in the EC2 `.env`, then run `docker compose pull client server` and `docker compose up -d --no-build --pull never`.
+
 ## Migration and deployment
 
 The migration `20261217120000_user_authentication` adds the User table and an optional unique employee foreign key with `ON DELETE SET NULL`; it does not modify existing employee or roster records. For a manual production update, back up MySQL and run `npx prisma migrate deploy` from the server image/container using the production `DATABASE_URL`. Do not use `migrate reset` or `db push` for deployment.
